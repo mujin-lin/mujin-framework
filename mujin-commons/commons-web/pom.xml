@@ -38,5 +38,24 @@
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
         </dependency>
+        <!--
+            Spring Boot 配置元数据处理器（编译期生成 META-INF/spring-configuration-metadata.json）
+            包含 @ConfigurationProperties 的类（CommonsProperties / CorsConfigProperties / RequestInfoPrintProperties）
+            会自动生成 IDE 自动补全所需的元数据。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
+    <build>
+        <!-- 显式启用 maven-compiler-plugin 以继承父 POM 的 annotationProcessorPaths 配置 -->
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 </project>

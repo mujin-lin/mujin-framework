@@ -3,16 +3,12 @@ package com.mujin.document.service;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mujin.document.configuration.DocumentProperties;
-import com.mujin.document.model.ApiDocument;
-import com.mujin.document.model.ApiEndpoint;
-import com.mujin.document.model.ApiGroup;
-import com.mujin.document.model.ApiModel;
-import com.mujin.document.model.ApiSecurityScheme;
-import com.mujin.document.model.ApiTag;
+import com.mujin.document.model.*;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.tags.Tag;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.models.GroupedOpenApi;
 
@@ -43,7 +39,14 @@ public class OpenApiParserService {
 
     /**
      * OpenAPI 合并实例，由 springdoc 自动装配
+     * -- GETTER --
+     *  获取底层合并后的 OpenAPI 实例
+     *
+     * @return OpenAPI
+     *
+
      */
+    @Getter
     private final OpenAPI mergedOpenApi;
 
     /**
@@ -88,17 +91,6 @@ public class OpenApiParserService {
                 .build();
         log.info("OpenApiParserService 初始化完成，缓存启用：{}，TTL：{}s，最大条目：{}",
                 enabled, ttl, maxSize);
-    }
-
-    /**
-     * 获取底层合并后的 OpenAPI 实例
-     *
-     * @return OpenAPI
-     * @author chenglin.wu
-     * @date 2026/08/16
-     */
-    public OpenAPI getMergedOpenApi() {
-        return mergedOpenApi;
     }
 
     /**

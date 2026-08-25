@@ -4,6 +4,7 @@ package com.mujin.orm.configuration;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.mujin.orm.dto.AutoFillDto;
 import org.apache.ibatis.reflection.MetaObject;
+import org.springframework.context.annotation.Configuration;
 
 import java.util.Collection;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.List;
  * @author chenglin.wu
  * @date 2025/12/27
  */
+@Configuration
 public class MybatisPlusMetaHandler implements MetaObjectHandler {
 
     private final Collection<AutoFillDto> sortedInsertFill;

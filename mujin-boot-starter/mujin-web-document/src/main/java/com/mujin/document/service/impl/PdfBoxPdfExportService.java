@@ -1,19 +1,12 @@
 package com.mujin.document.service.impl;
 
 import com.mujin.document.configuration.DocumentProperties;
-import com.mujin.document.model.ApiDocument;
-import com.mujin.document.model.ApiEndpoint;
-import com.mujin.document.model.ApiModel;
-import com.mujin.document.model.ApiParameter;
-import com.mujin.document.model.ApiResponse;
-import com.mujin.document.model.ApiSecurityScheme;
-import com.mujin.document.model.CodeExample;
-import com.mujin.document.model.ExportRequest;
+import com.mujin.document.model.*;
 import com.mujin.document.service.PdfExportService;
+import com.mujin.document.util.PdfBoxTextUtils;
 import com.mujin.document.util.pdf.PdfBoxFontRegistry;
 import com.mujin.document.util.pdf.PdfBoxLayoutEngine;
 import com.mujin.document.util.pdf.PdfBoxTableRenderer;
-import com.mujin.document.util.pdf.PdfBoxTextUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
@@ -604,18 +597,18 @@ public class PdfBoxPdfExportService implements PdfExportService {
             sb.append("scheme=").append(s.getScheme());
         }
         if (s.getBearerFormat() != null) {
-            if (sb.length() > 0) {
+            if (!sb.isEmpty()) {
                 sb.append("; ");
             }
             sb.append("bearer=").append(s.getBearerFormat());
         }
         if (s.getOpenIdConnectUrl() != null) {
-            if (sb.length() > 0) {
+            if (!sb.isEmpty()) {
                 sb.append("; ");
             }
             sb.append("oidc=").append(s.getOpenIdConnectUrl());
         }
-        return sb.length() == 0 ? "-" : sb.toString();
+        return sb.isEmpty() ? "-" : sb.toString();
     }
 
     /**

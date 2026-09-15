@@ -37,7 +37,7 @@ class OpenApiPathParserTest {
         op.setDescription("根据 ID 获取用户详情");
         op.setOperationId("user_getById");
         op.addTagsItem("user");
-        pathItem.operation(io.swagger.v3.oas.models.PathItem.HttpMethod.GET, op);
+        pathItem.operation(PathItem.HttpMethod.GET, op);
 
         List<ApiEndpoint> endpoints = parser.parsePath("/users/{id}", pathItem, new OpenAPI());
 

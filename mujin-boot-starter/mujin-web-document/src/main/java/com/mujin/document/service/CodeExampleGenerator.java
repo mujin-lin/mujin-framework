@@ -164,7 +164,7 @@ public class CodeExampleGenerator {
     private String buildUrl(ApiEndpoint endpoint, String baseUrl) {
         String path = endpoint.getPath() == null ? "" : endpoint.getPath();
         String prefix = baseUrl == null ? "" : baseUrl;
-        if (!prefix.isEmpty() && prefix.endsWith("/") && path.startsWith("/")) {
+        if (prefix.endsWith("/") && path.startsWith("/")) {
             prefix = prefix.substring(0, prefix.length() - 1);
         }
         return prefix + path;

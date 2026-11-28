@@ -184,11 +184,6 @@ public class DocumentProperties {
     @Data
     public static class PdfExport {
         /**
-         * 是否启用 PDF 导出（默认关闭，符合插件化原则）
-         */
-        private boolean enabled = false;
-
-        /**
          * PDF 导出路径
          */
         private String path = "/api-docs/pdf";

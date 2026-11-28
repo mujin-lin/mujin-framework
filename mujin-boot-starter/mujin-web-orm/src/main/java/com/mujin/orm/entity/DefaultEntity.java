@@ -44,7 +44,7 @@ public abstract class DefaultEntity extends BaseEntity<Long> {
      * 删除标注
      */
     @TableLogic(value = "0", delval = "1")
-    @TableField(value = "del_flag", fill = FieldFill.INSERT)
-    private Integer delFlag;
+    @TableField(value = "deleted", fill = FieldFill.INSERT)
+    private Boolean deleted;
 
 }

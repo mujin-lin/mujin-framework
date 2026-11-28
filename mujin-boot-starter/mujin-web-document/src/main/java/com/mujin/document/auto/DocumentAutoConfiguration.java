@@ -186,7 +186,6 @@ public class DocumentAutoConfiguration implements WebMvcConfigurer {
      */
     @Bean
     @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "mujin.document.pdf-export", name = "enabled", matchIfMissing = false)
     public PdfExportService pdfExportService() {
         return new PdfBoxPdfExportService(properties);
     }

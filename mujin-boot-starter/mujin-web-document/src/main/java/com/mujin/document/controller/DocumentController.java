@@ -43,7 +43,6 @@ public class DocumentController {
 
     private final OpenApiParserService parserService;
     private final PdfExportService pdfExportService;
-    private final CodeExampleGenerator codeExampleGenerator;
     private final List<GroupedOpenApi> groupedOpenApis;
     private final ObjectMapper objectMapper;
     private final ObjectMapper yamlMapper;
@@ -54,7 +53,6 @@ public class DocumentController {
                               List<GroupedOpenApi> groupedOpenApis) {
         this.parserService = parserService;
         this.pdfExportService = pdfExportService;
-        this.codeExampleGenerator = codeExampleGenerator;
         this.groupedOpenApis = groupedOpenApis == null ? java.util.Collections.emptyList() : groupedOpenApis;
         this.objectMapper = new ObjectMapper();
         this.yamlMapper = new ObjectMapper(new YAMLFactory());

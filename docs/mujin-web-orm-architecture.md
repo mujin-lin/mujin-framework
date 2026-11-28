@@ -165,7 +165,7 @@ public class MyUpdateFillHandler implements UpdateFillColumnHandler {
 | --- | --- | --- |
 | `CreteTimeFillHandler` | `createTime` | 创建时间（LocalDateTime.now()） |
 | `UpdateTimeFillHandler` | `updateTime` | 更新时间（每次 update 自动填充） |
-| `DelFlagFillHandler` | `delFlag` | 逻辑删除标记（insert 时默认 0） |
+| `DeletedFlagFillHandler` | `delFlag` | 逻辑删除标记（insert 时默认 0） |
 
 通过 `@EnableAutoFill(enableFrameworkFill = false)` 可禁用框架默认填充器。
 

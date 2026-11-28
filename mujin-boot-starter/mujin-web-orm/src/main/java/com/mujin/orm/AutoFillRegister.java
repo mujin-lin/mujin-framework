@@ -7,7 +7,6 @@ import com.mujin.orm.annotations.EnableAutoFill;
 import com.mujin.orm.handler.InsertFillColumnHandler;
 import com.mujin.orm.handler.UpdateFillColumnHandler;
 import com.mujin.orm.handler.impl.CreteTimeFillHandler;
-import com.mujin.orm.handler.impl.DelFlagFillHandler;
 import com.mujin.orm.handler.impl.UpdateTimeFillHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeansException;
@@ -51,8 +50,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
     // 框架默认填充处理器
     private static final Set<Class<?>> DEFAULT_FRAMEWORK_HANDLERS = new HashSet<>(Arrays.asList(
             CreteTimeFillHandler.class,
-            UpdateTimeFillHandler.class,
-            DelFlagFillHandler.class
+            UpdateTimeFillHandler.class
     ));
 
     // 要扫描的核心接口

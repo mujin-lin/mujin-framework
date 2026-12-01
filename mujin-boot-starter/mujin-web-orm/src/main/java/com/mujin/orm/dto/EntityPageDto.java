@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Data
 @SuppressWarnings("rawtypes")
-public class EntityPageDto<T extends BaseEntity> extends PageDto<T> {
+public class EntityPageDto<T extends BaseEntity> extends PageDto<T, T> {
     /**
      * 查询模板是实体类
      */

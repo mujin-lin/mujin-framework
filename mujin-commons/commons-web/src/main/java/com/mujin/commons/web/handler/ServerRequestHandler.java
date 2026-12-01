@@ -22,6 +22,7 @@ import java.util.Objects;
 public class ServerRequestHandler implements RequestDealHandler {
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T> String getSpecifyHeader(RequestInstance<T> requestInstance, String specifyHeader) {
         T request = requestInstance.getRequest();
         Class<?> requestClass = requestInstance.getRequestClass();
@@ -43,6 +44,7 @@ public class ServerRequestHandler implements RequestDealHandler {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T> MultiValueMap<String, String> getAllHeaders(RequestInstance<T> requestInstance) {
         T request = requestInstance.getRequest();
         Class<?> requestClass = requestInstance.getRequestClass();

@@ -13,11 +13,11 @@ public enum LogResultEnum {
     /**
      * 成功
      */
-    SUCCESS(1, "成功"),
+    SUCCESS(1, "Success"),
     /**
      * 失败
      */
-    FAIL(0, "失败");
+    FAIL(0, "Failed");
 
     /**
      * 数据库存储值

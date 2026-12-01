@@ -30,7 +30,7 @@ mujin-framework
 └── mujin-boot-starter/             Spring Boot 自动装配组件
     ├── mujin-web-boot-starter/     框架入口自动配置（CommonsProperties、CORS、请求日志）
     ├── mujin-web-security/         安全相关扩展
-    ├── mujin-web-cache/            缓存相关（Redis / 本地 ExpiringMap）
+    ├── mujin-web-cache/            缓存相关（Redis / 本地 Caffeine / 两级缓存）
     ├── mujin-web-orm/              ORM 相关（基于 MyBatis-Plus）
     ├── mujin-web-logging/          日志相关
     ├── mujin-web-document/         接口文档相关
@@ -45,13 +45,13 @@ Spring Boot 自动装配类统一注册在 `src/main/resources/META-INF/spring/o
 | 维度         | 版本              | 备注                                  |
 |--------------|-------------------|---------------------------------------|
 | JDK          | 21                | 使用 `release` 编译，兼容 JDK 9+     |
-| Spring Boot  | 3.5.8             | 父 BOM 统一管理                       |
+| Spring Boot  | 3.5.16            | 父 BOM 统一管理                       |
 | Lombok       | 1.18.42           | 必须使用，注解处理器已配置            |
 | Hutool       | 5.8.41            | 工具库，引入 hutool-bom               |
 | Jackson      | 2.19.2            | databind + jsr310                     |
 | commons-lang3| 3.20.0            | Apache Commons Lang                   |
-| MyBatis-Plus | 3.5.15            | ORM（仅 mujin-web-orm 引入）          |
-| ExpiringMap  | 0.5.11            | 本地过期缓存                          |
+| MyBatis-Plus | 3.5.19            | ORM（仅 mujin-web-orm 引入）          |
+| Caffeine     | Spring Boot BOM   | 本地过期缓存（替代 ExpiringMap）      |
 
 ## 构建命令
 

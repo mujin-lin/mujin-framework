@@ -57,7 +57,7 @@ public class AutoFillDto {
             return this;
         }
 
-        @SuppressWarnings("ALL")
+        @SuppressWarnings("unchecked")
         public Builder fillClass(Class fillClass) {
             this.fillDto.fillClass = fillClass;
             return this;

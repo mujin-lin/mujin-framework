@@ -55,7 +55,7 @@ class DbLogStorageTest {
         context.setBizId("order-001");
         context.setModule("OrderController");
         context.setMethod("create");
-        context.setDescription("创建订单");
+        context.setDescription("Create order");
         context.setOperator("alice");
         context.setResult(LogResultEnum.SUCCESS.getCode());
         context.setCostMs(123L);

@@ -18,6 +18,7 @@
         <module>commons-csv</module>
         <module>commons-lang</module>
         <module>commons-web</module>
+        <module>commons-mybatis-core</module>
     </modules>
 
     <properties>
@@ -39,6 +40,11 @@
             <dependency>
                 <groupId>com.mujin.commons</groupId>
                 <artifactId>commons-csv</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mujin.commons</groupId>
+                <artifactId>commons-mybatis-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

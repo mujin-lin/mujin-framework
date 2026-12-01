@@ -2,7 +2,7 @@ package com.mujin.logging.db.auto;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean;
+import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
 import com.mujin.logging.configuration.LoggingProperties;
 import com.mujin.logging.db.mapper.OperationLogMapper;
 import com.mujin.logging.db.mapper.OperationLogParamMapper;
@@ -125,7 +125,7 @@ public class LoggingDbAutoConfiguration {
             try {
                 return factoryBean.getObject();
             } catch (Exception e) {
-                throw new IllegalStateException("创建 operationLogSqlSessionFactory 失败：" + e.getMessage(), e);
+                throw new IllegalStateException("Failed to create operationLogSqlSessionFactory: " + e.getMessage(), e);
             }
         }
 

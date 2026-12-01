@@ -129,7 +129,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
             return this.instantiateGeneratorWithConstructor(generatorClass, registry);
         } catch (Exception e) {
             // 步骤3：终极兜底，返回Spring默认实现
-            log.warn("BeanName生成器初始化失败，使用默认生成器 AnnotationBeanNameGenerator");
+            log.warn("BeanNameGenerator initialization failed, using the default generator AnnotationBeanNameGenerator");
             return new AnnotationBeanNameGenerator();
         }
     }
@@ -161,7 +161,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
             }
         }
 
-        throw new IllegalArgumentException("无法实例化BeanNameGenerator：" + generatorClass.getName());
+        throw new IllegalArgumentException("Failed to instantiate BeanNameGenerator: " + generatorClass.getName());
     }
 
     /**
@@ -249,7 +249,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
      */
     private Object[] resolveConstructorArgs(Type[] genericParamTypes, Class<?>[] rawParamTypes, BeanDefinitionRegistry registry) {
         if (this.beanFactory == null) {
-            throw new IllegalArgumentException("BeanFactory未初始化，无法从IOC容器获取构造参数");
+            throw new IllegalArgumentException("BeanFactory not initialized, cannot obtain constructor arguments from the IOC container");
         }
 
         List<Object> args = new ArrayList<>();
@@ -273,7 +273,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
             // 任意参数获取不到（null），直接构造失败
             if (arg == null) {
                 throw new IllegalArgumentException(
-                        String.format("构造参数[%s]在IOC容器中未找到可用Bean，构造失败", rawType.getName())
+                        String.format("No available bean found in the IOC container for constructor argument [%s], construction failed", rawType.getName())
                 );
             }
             args.add(arg);
@@ -288,7 +288,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
         // 解析List的泛型类型（如List<Bean> → Bean.class）
         Class<?> elementType = resolveGenericElementType(genericType);
         if (elementType == null) {
-            throw new IllegalArgumentException("List参数未指定泛型类型，无法解析");
+            throw new IllegalArgumentException("List parameter without a generic type cannot be parsed");
         }
 
         // 获取容器中所有该类型的 Bean
@@ -309,7 +309,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
         // 解析Map的value泛型类型（如Map<String, Bean> → Bean.class）
         Class<?> valueType = resolveGenericMapValueType(genericType, Map.class);
         if (valueType == null) {
-            throw new IllegalArgumentException("Map参数未指定泛型类型（需为Map<String, T>），无法解析");
+            throw new IllegalArgumentException("Map parameter without a generic type (Map<String, T> required) cannot be parsed");
         }
 
         if (this.beanFactory instanceof ConfigurableListableBeanFactory listableBeanFactory) {
@@ -439,7 +439,7 @@ public class AutoFillRegister implements ImportBeanDefinitionRegistrar, BeanFact
                         handlerClasses.add(ClassUtils.forName(className, ClassUtils.getDefaultClassLoader()));
                     }
                 } catch (ClassNotFoundException e) {
-                    throw new RuntimeException("加载填充处理器失败：" + candidate.getBeanClassName(), e);
+                    throw new RuntimeException("Failed to load fill handlers: " + candidate.getBeanClassName(), e);
                 }
             });
         }

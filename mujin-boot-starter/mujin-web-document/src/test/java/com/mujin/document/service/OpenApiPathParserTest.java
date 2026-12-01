@@ -29,12 +29,12 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：单个 GET 操作")
+    @DisplayName("parsePath with a single GET operation")
     void testParsePathSingleGet() {
         PathItem pathItem = new PathItem();
         Operation op = new Operation();
-        op.setSummary("获取用户");
-        op.setDescription("根据 ID 获取用户详情");
+        op.setSummary("Get user");
+        op.setDescription("Get user detail by ID");
         op.setOperationId("user_getById");
         op.addTagsItem("user");
         pathItem.operation(PathItem.HttpMethod.GET, op);
@@ -45,12 +45,12 @@ class OpenApiPathParserTest {
         ApiEndpoint e = endpoints.get(0);
         assertThat(e.getMethod()).isEqualTo("GET");
         assertThat(e.getPath()).isEqualTo("/users/{id}");
-        assertThat(e.getSummary()).isEqualTo("获取用户");
+        assertThat(e.getSummary()).isEqualTo("Get user");
         assertThat(e.getGroup()).isEqualTo("user");
     }
 
     @Test
-    @DisplayName("parsePath：多 HTTP 方法 + path 级参数")
+    @DisplayName("parsePath with multiple HTTP methods + path-level parameters")
     void testParsePathMultiple() {
         PathItem pathItem = new PathItem();
         Operation get = new Operation();
@@ -81,7 +81,7 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：分组推断 - 优先 operationId 前缀")
+    @DisplayName("parsePath group inference prefers the operationId prefix")
     void testInferGroupFromOperationId() {
         PathItem pathItem = new PathItem();
         Operation op = new Operation();
@@ -95,7 +95,7 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：分组推断 - fallback 到 tags 首项")
+    @DisplayName("parsePath group inference falls back to the first tag")
     void testInferGroupFromTags() {
         PathItem pathItem = new PathItem();
         Operation op = new Operation();
@@ -109,7 +109,7 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：分组推断 - 兜底为 default")
+    @DisplayName("parsePath group inference falls back to default")
     void testInferGroupDefault() {
         PathItem pathItem = new PathItem();
         Operation op = new Operation();
@@ -122,7 +122,7 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：operationMap 为 null 返回空列表")
+    @DisplayName("parsePath returns an empty list when operationMap is null")
     void testParsePathEmptyOperations() {
         PathItem pathItem = new PathItem();
         // 不添加任何 operation
@@ -133,7 +133,7 @@ class OpenApiPathParserTest {
     }
 
     @Test
-    @DisplayName("parsePath：deprecated=true 正确传递")
+    @DisplayName("parsePath passes deprecated=true correctly")
     void testParsePathDeprecated() {
         PathItem pathItem = new PathItem();
         Operation op = new Operation();

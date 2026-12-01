@@ -85,10 +85,10 @@ public class SpelParamCollector implements OperationLogCollector {
             return value == null ? "" : value.toString();
         } catch (EvaluationException e) {
             // 包括 SpelParseException / SpelEvaluationException，统一兜底
-            LOG.warn("[OPERATION-LOG] SpEL 解析失败：expr={}, err={}", expression, e.getMessage());
+            LOG.warn("[OPERATION-LOG] SpEL parsing failed: expr={}, err={}", expression, e.getMessage());
             return "";
         } catch (Exception e) {
-            LOG.warn("[OPERATION-LOG] SpEL 执行异常：expr={}, err={}", expression, e.getMessage());
+            LOG.warn("[OPERATION-LOG] SpEL execution error: expr={}, err={}", expression, e.getMessage());
             return "";
         }
     }

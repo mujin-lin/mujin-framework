@@ -25,43 +25,43 @@ public final class OperationLogDdlProvider {
      * 主表 DDL（占位未替换）
      */
     public static final String OPERATION_LOG_DDL = "CREATE TABLE IF NOT EXISTS " + OPERATION_LOG_TABLE + " (\n"
-            + "  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',\n"
-            + "  trace_id VARCHAR(64) DEFAULT NULL COMMENT '链路追踪 ID',\n"
-            + "  biz_id VARCHAR(128) DEFAULT NULL COMMENT '业务对象标识',\n"
-            + "  module VARCHAR(64) DEFAULT NULL COMMENT '类名',\n"
-            + "  method VARCHAR(128) DEFAULT NULL COMMENT '方法签名',\n"
-            + "  description VARCHAR(255) DEFAULT NULL COMMENT '操作描述',\n"
-            + "  operator VARCHAR(64) DEFAULT NULL COMMENT '操作人',\n"
-            + "  request_uri VARCHAR(255) DEFAULT NULL COMMENT '请求 URI',\n"
-            + "  http_method VARCHAR(8) DEFAULT NULL COMMENT 'HTTP 方法',\n"
-            + "  client_ip VARCHAR(64) DEFAULT NULL COMMENT '客户端 IP',\n"
+            + "  id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'primary key',\n"
+            + "  trace_id VARCHAR(64) DEFAULT NULL COMMENT 'trace id',\n"
+            + "  biz_id VARCHAR(128) DEFAULT NULL COMMENT 'business object id',\n"
+            + "  module VARCHAR(64) DEFAULT NULL COMMENT 'class name',\n"
+            + "  method VARCHAR(128) DEFAULT NULL COMMENT 'method signature',\n"
+            + "  description VARCHAR(255) DEFAULT NULL COMMENT 'operation description',\n"
+            + "  operator VARCHAR(64) DEFAULT NULL COMMENT 'operator',\n"
+            + "  request_uri VARCHAR(255) DEFAULT NULL COMMENT 'request URI',\n"
+            + "  http_method VARCHAR(8) DEFAULT NULL COMMENT 'HTTP method',\n"
+            + "  client_ip VARCHAR(64) DEFAULT NULL COMMENT 'client IP',\n"
             + "  user_agent VARCHAR(255) DEFAULT NULL COMMENT 'User-Agent',\n"
-            + "  request_headers TEXT COMMENT '请求头 JSON',\n"
-            + "  result TINYINT DEFAULT NULL COMMENT '1=成功 0=失败',\n"
-            + "  error_message TEXT COMMENT '异常堆栈摘要',\n"
-            + "  cost_ms BIGINT DEFAULT NULL COMMENT '耗时（毫秒）',\n"
-            + "  is_slow TINYINT DEFAULT 0 COMMENT '是否慢方法',\n"
-            + "  create_time DATETIME DEFAULT NULL COMMENT '创建时间',\n"
+            + "  request_headers TEXT COMMENT 'request headers JSON',\n"
+            + "  result TINYINT DEFAULT NULL COMMENT '1=success 0=failed',\n"
+            + "  error_message TEXT COMMENT 'exception stack summary',\n"
+            + "  cost_ms BIGINT DEFAULT NULL COMMENT 'cost (milliseconds)',\n"
+            + "  is_slow TINYINT DEFAULT 0 COMMENT 'whether slow method',\n"
+            + "  create_time DATETIME DEFAULT NULL COMMENT 'creation time',\n"
             + "  PRIMARY KEY (id),\n"
             + "  KEY idx_trace_id (trace_id),\n"
             + "  KEY idx_biz_id (biz_id),\n"
             + "  KEY idx_create_time (create_time)\n"
-            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志主表'";
+            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='operation_log'";
 
     /**
      * 参数表 DDL（占位未替换）
      */
     public static final String OPERATION_LOG_PARAM_DDL = "CREATE TABLE IF NOT EXISTS "
             + OPERATION_LOG_PARAM_TABLE + " (\n"
-            + "  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',\n"
-            + "  log_id BIGINT NOT NULL COMMENT '关联 operation_log.id',\n"
+            + "  id BIGINT NOT NULL AUTO_INCREMENT COMMENT 'primary key',\n"
+            + "  log_id BIGINT NOT NULL COMMENT 'related operation_log.id',\n"
             + "  param_type VARCHAR(16) DEFAULT NULL COMMENT 'IN / OUT',\n"
-            + "  param_index INT DEFAULT NULL COMMENT '参数顺序',\n"
-            + "  param_name VARCHAR(128) DEFAULT NULL COMMENT '参数名',\n"
-            + "  param_value LONGTEXT COMMENT '参数值（JSON / 字符串）',\n"
+            + "  param_index INT DEFAULT NULL COMMENT 'parameter order',\n"
+            + "  param_name VARCHAR(128) DEFAULT NULL COMMENT 'parameter name',\n"
+            + "  param_value LONGTEXT COMMENT 'parameter value (JSON / string)',\n"
             + "  PRIMARY KEY (id),\n"
             + "  KEY idx_log_id (log_id)\n"
-            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作日志参数表'";
+            + ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='operation_log_param'";
 
     private OperationLogDdlProvider() {
     }

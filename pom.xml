@@ -32,13 +32,12 @@
         <checkstyle.violationSeverity>warning</checkstyle.violationSeverity>
 
         <!-- 依赖版本 -->
-        <spring.boot.version>3.5.8</spring.boot.version>
+        <spring.boot.version>3.5.16</spring.boot.version>
         <lombok.version>1.18.42</lombok.version>
         <hutool.version>5.8.41</hutool.version>
         <jackson.version>2.19.2</jackson.version>
         <apache-lang3.version>3.20.0</apache-lang3.version>
-        <mybatis-plus.version>3.5.15</mybatis-plus.version>
-        <expiringmap.version>0.5.11</expiringmap.version>
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
         <!--
             spring-boot-configuration-processor：编译期扫描 @ConfigurationProperties 类，
             生成 META-INF/spring-configuration-metadata.json（IDE 自动补全、配置元数据）
@@ -101,11 +100,6 @@
                 <groupId>com.fasterxml.jackson.datatype</groupId>
                 <artifactId>jackson-datatype-jsr310</artifactId>
                 <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>net.jodah</groupId>
-                <artifactId>expiringmap</artifactId>
-                <version>${expiringmap.version}</version>
             </dependency>
             <!-- 文档模块依赖管理 -->
             <dependency>

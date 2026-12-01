@@ -27,7 +27,7 @@ class PdfBoxFontRegistryTest {
     }
 
     @Test
-    @DisplayName("load：未配置 TTF 时降级到 Helvetica")
+    @DisplayName("load falls back to Helvetica when no TTF is configured")
     void testLoadDefault() throws Exception {
         DocumentProperties props = new DocumentProperties();
         // 默认 fontPath 为空字符串
@@ -40,7 +40,7 @@ class PdfBoxFontRegistryTest {
     }
 
     @Test
-    @DisplayName("load：fontPath 不存在时降级到 Helvetica")
+    @DisplayName("load falls back to Helvetica when fontPath does not exist")
     void testLoadFontPathNotExist() throws Exception {
         DocumentProperties props = new DocumentProperties();
         props.getPdfExport().setFontPath("Z:/non/existent/font.ttf");
@@ -51,7 +51,7 @@ class PdfBoxFontRegistryTest {
     }
 
     @Test
-    @DisplayName("getRegularFont / getBoldFont / getMonoFont：返回非空字体")
+    @DisplayName("getRegularFont / getBoldFont / getMonoFont return non-null fonts")
     void testGetters() throws Exception {
         registry.load(pdfDoc, new DocumentProperties());
         PDFont regular = registry.getRegularFont();
@@ -63,7 +63,7 @@ class PdfBoxFontRegistryTest {
     }
 
     @Test
-    @DisplayName("load：fontPath 为 null 时不抛异常")
+    @DisplayName("load does not throw when fontPath is null")
     void testLoadFontPathNull() throws Exception {
         DocumentProperties props = new DocumentProperties();
         props.getPdfExport().setFontPath(null);

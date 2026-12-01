@@ -6,10 +6,12 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mujin.cache.annotations.EnableCacheCustomizer;
 import com.mujin.cache.enums.CacheManagerEnum;
-import com.mujin.cache.scan.RedisCacheNamePropertiesScanner;
-import com.mujin.cache.scan.SimpleCacheNamePropertiesScanner;
+import com.mujin.cache.scan.CacheNamePropertiesScanner;
 import lombok.NonNull;
+import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.beans.factory.support.BeanDefinitionBuilder;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.beans.factory.support.GenericBeanDefinition;
 import org.springframework.boot.autoconfigure.cache.CacheType;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
@@ -17,8 +19,10 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.util.ClassUtils;
 
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * 注册
@@ -54,23 +58,38 @@ public class CacheCustomizerRegistry implements ImportBeanDefinitionRegistrar, E
         CacheManagerEnum annotationCacheType = (CacheManagerEnum) annotationAttributes.get("cacheType");
 
 
-        RedisCacheNamePropertiesScanner redisScanner = null;
-        SimpleCacheNamePropertiesScanner simpleScanner = null;
-        if (CacheType.REDIS.equals(cacheType)) {
-            redisScanner = new RedisCacheNamePropertiesScanner(registry, allowRuntimeCreation);
+        // 按模式确定统一扫描器需要注册的产物：
+        // REDIS：L2 customizer；SIMPLE：SimpleLocalCacheManager；TWO_LEVEL：TwoLevelCacheManager + L2 customizer
+        Set<CacheManagerEnum> modes = EnumSet.noneOf(CacheManagerEnum.class);
+        boolean twoLevelEnabled = CacheManagerEnum.TWO_LEVEL.equals(annotationCacheType);
+        if (CacheType.REDIS.equals(cacheType) || twoLevelEnabled) {
+            modes.add(CacheManagerEnum.REDIS);
         }
-        if (CacheType.SIMPLE.equals(cacheType) || CacheManagerEnum.SIMPLE.equals(annotationCacheType) || CacheManagerEnum.MIX.equals(annotationCacheType)) {
-            simpleScanner = new SimpleCacheNamePropertiesScanner(registry, allowRuntimeCreation);
-
+        if (!twoLevelEnabled && (CacheType.SIMPLE.equals(cacheType) || CacheManagerEnum.SIMPLE.equals(annotationCacheType) || CacheManagerEnum.MIX.equals(annotationCacheType))) {
+            modes.add(CacheManagerEnum.SIMPLE);
         }
-        // redis 扫描
-        if (Objects.nonNull(redisScanner)) {
-            redisScanner.scan(this.getBasePackages(annotationMetadata.getClassName(), annotationAttributes));
+        if (twoLevelEnabled) {
+            modes.add(CacheManagerEnum.TWO_LEVEL);
+            // 注册启用标记：使 CacheManagerAutoConfiguration 在 spring.cache.type 非 REDIS 时也创建 L2 RedisCacheManager
+            GenericBeanDefinition enabledMarker = (GenericBeanDefinition) BeanDefinitionBuilder
+                    .genericBeanDefinition(TwoLevelCacheEnabledMarker.class)
+                    .setRole(BeanDefinition.ROLE_INFRASTRUCTURE)
+                    .getBeanDefinition();
+            registry.registerBeanDefinition("twoLevelCacheEnabledMarker", enabledMarker);
         }
-        // simple 缓存管理器扫描
-        if (Objects.nonNull(simpleScanner)) {
-            simpleScanner.scan(this.getBasePackages(annotationMetadata.getClassName(), annotationAttributes));
+        // 单次扫描注册所有所需产物（缓存名配置已统一为 SimpleCacheNameCaching，不再区分三个扫描器）
+        if (!modes.isEmpty()) {
+            CacheNamePropertiesScanner scanner = new CacheNamePropertiesScanner(registry, allowRuntimeCreation, modes);
+            scanner.scan(this.getBasePackages(annotationMetadata.getClassName(), annotationAttributes));
         }
+        // 注册 primary 标记调整器：TWO_LEVEL -> twoLevelCacheManager，MIX -> cacheManager
+        // 使业务书写 @Cacheable / @CacheEvict 时无需指定 cacheManager
+        GenericBeanDefinition primaryAdjuster = (GenericBeanDefinition) BeanDefinitionBuilder
+                .genericBeanDefinition(CacheManagerPrimaryAdjuster.class)
+                .addConstructorArgValue(annotationCacheType)
+                .setRole(BeanDefinition.ROLE_INFRASTRUCTURE)
+                .getBeanDefinition();
+        registry.registerBeanDefinition("cacheManagerPrimaryAdjuster", primaryAdjuster);
     }
 
     /**

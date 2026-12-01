@@ -33,7 +33,7 @@ class ContextJsonMapperTest {
         context.setBizId("order-001");
         context.setModule("OrderController");
         context.setMethod("create");
-        context.setDescription("创建订单");
+        context.setDescription("Create order");
         context.setOperator("alice");
         context.setRequestUri("/order");
         context.setHttpMethod("POST");
@@ -55,7 +55,7 @@ class ContextJsonMapperTest {
         assertEquals("order-001", map.get("bizId"));
         assertEquals("OrderController", map.get("module"));
         assertEquals("create", map.get("method"));
-        assertEquals("创建订单", map.get("description"));
+        assertEquals("Create order", map.get("description"));
         assertEquals("alice", map.get("operator"));
         assertEquals("/order", map.get("requestUri"));
         assertEquals("POST", map.get("httpMethod"));

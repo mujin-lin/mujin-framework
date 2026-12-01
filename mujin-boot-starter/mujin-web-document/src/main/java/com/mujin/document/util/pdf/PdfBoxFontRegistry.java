@@ -64,10 +64,10 @@ public class PdfBoxFontRegistry {
                 this.boldFont = baseFont;
                 this.monoFont = baseFont;
                 this.usingTrueType = true;
-                log.info("已加载 TTF 字体：{}", fontPath);
+                log.info("TTF font loaded: {}", fontPath);
                 return;
             } catch (IOException e) {
-                log.warn("加载 TTF 字体失败，降级到 Helvetica：{}", e.getMessage());
+                log.warn("Failed to load TTF font, falling back to Helvetica: {}", e.getMessage());
             }
         }
         // 降级到 PDFBox 内置的 14 种标准字体

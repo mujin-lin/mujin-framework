@@ -89,7 +89,7 @@ public class OpenApiParserService {
                 .expireAfterWrite(Duration.ofSeconds(ttl))
                 .maximumSize(maxSize)
                 .build();
-        log.info("OpenApiParserService 初始化完成，缓存启用：{}，TTL：{}s，最大条目：{}",
+        log.info("OpenApiParserService initialized, cache enabled: {}, TTL: {}s, max entries: {}",
                 enabled, ttl, maxSize);
     }
 
@@ -114,9 +114,9 @@ public class OpenApiParserService {
      */
     private ApiDocument doParseAllGroups() {
         ApiDocument document = new ApiDocument();
-        document.setTitle("API 接口文档");
+        document.setTitle("API Documentation");
         document.setVersion("1.0.0");
-        document.setDescription("自动生成的接口文档");
+        document.setDescription("Auto-generated API documentation");
         document.setGeneratedAt(java.time.LocalDateTime.now().toString());
 
         if (mergedOpenApi.getInfo() != null) {
@@ -197,7 +197,7 @@ public class OpenApiParserService {
      * @date 2026/08/16
      */
     public ApiDocument parseGroup(String groupName) {
-        log.info("按分组解析文档，分组名称：{}（springdoc 2.7 下分组 OpenAPI 通过 /v3/api-docs/{group} 获取）", groupName);
+        log.info("Parsing document by group: {} (in springdoc 2.7, group OpenAPI is fetched via /v3/api-docs/{group})", groupName);
         return parseAllGroups();
     }
 
@@ -224,6 +224,6 @@ public class OpenApiParserService {
      */
     public void invalidateCache() {
         cache.invalidateAll();
-        log.info("OpenApiParserService 缓存已清空");
+        log.info("OpenApiParserService cache cleared");
     }
 }

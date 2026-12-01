@@ -40,7 +40,7 @@ class OpenApiParserServiceTest {
     }
 
     @Test
-    @DisplayName("parseAllGroups：基本信息填充")
+    @DisplayName("parseAllGroups fills basic info")
     void testParseAllGroupsBasicInfo() {
         ApiDocument doc = service.parseAllGroups();
         assertThat(doc.getTitle()).isEqualTo("Test API");
@@ -49,7 +49,7 @@ class OpenApiParserServiceTest {
     }
 
     @Test
-    @DisplayName("parseAllGroups：相同输入返回同一实例（命中缓存）")
+    @DisplayName("parseAllGroups returns the same instance for identical input (cache hit)")
     void testParseAllGroupsCached() {
         ApiDocument first = service.parseAllGroups();
         ApiDocument second = service.parseAllGroups();
@@ -58,7 +58,7 @@ class OpenApiParserServiceTest {
     }
 
     @Test
-    @DisplayName("invalidateCache：清空后重新解析")
+    @DisplayName("invalidateCache reparses after clearing")
     void testInvalidateCache() {
         ApiDocument first = service.parseAllGroups();
         service.invalidateCache();
@@ -67,13 +67,13 @@ class OpenApiParserServiceTest {
     }
 
     @Test
-    @DisplayName("getAvailableGroups：空分组列表返回空")
+    @DisplayName("getAvailableGroups returns empty for an empty group list")
     void testGetAvailableGroupsEmpty() {
         assertThat(service.getAvailableGroups()).isEmpty();
     }
 
     @Test
-    @DisplayName("parseGroup：返回全量文档（springdoc 2.7 简化行为）")
+    @DisplayName("parseGroup returns the full document (simplified springdoc 2.7 behavior)")
     void testParseGroup() {
         ApiDocument doc = service.parseGroup("any-group");
         assertThat(doc).isNotNull();
@@ -81,14 +81,14 @@ class OpenApiParserServiceTest {
     }
 
     @Test
-    @DisplayName("getMergedOpenApi：返回原始实例")
+    @DisplayName("getMergedOpenApi returns the original instance")
     void testGetMergedOpenApi() {
         assertThat(service.getMergedOpenApi()).isNotNull();
         assertThat(service.getMergedOpenApi().getInfo().getTitle()).isEqualTo("Test API");
     }
 
     @Test
-    @DisplayName("构造时 null OpenAPI：使用空实例不抛异常")
+    @DisplayName("constructor does not throw with a null OpenAPI and uses an empty instance")
     void testNullOpenApi() {
         DocumentProperties props = new DocumentProperties();
         OpenApiParserService svc = new OpenApiParserService(null, null, props);

@@ -134,7 +134,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
             }
 
             pdfDoc.save(outputStream);
-            log.info("PDF 导出完成：{} 个接口，{} 个模型，{} 个安全方案",
+            log.info("PDF export completed: {} APIs, {} models, {} security schemes",
                     filtered.getEndpoints() != null ? filtered.getEndpoints().size() : 0,
                     filtered.getModels() != null ? filtered.getModels().size() : 0,
                     filtered.getSecuritySchemes() != null ? filtered.getSecuritySchemes().size() : 0);
@@ -261,7 +261,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
             PDFont regularFont = fontReg.getRegularFont();
 
             // 标题
-            String title = document.getTitle() != null ? document.getTitle() : "API 接口文档";
+            String title = document.getTitle() != null ? document.getTitle() : "API Documentation";
             float titleWidth = PdfBoxTextUtils.stringWidth(title, boldFont, SIZE_TITLE);
             cs.beginText();
             cs.setFont(boldFont, SIZE_TITLE);
@@ -285,13 +285,13 @@ public class PdfBoxPdfExportService implements PdfExportService {
             int modelCount = document.getModels() != null ? document.getModels().size() : 0;
             int schemeCount = document.getSecuritySchemes() != null ? document.getSecuritySchemes().size() : 0;
             String[][] info = {
-                    {"版本", document.getVersion() != null ? document.getVersion() : "-"},
-                    {"生成时间", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))},
-                    {"接口总数", String.valueOf(endpointCount)},
-                    {"模型总数", String.valueOf(modelCount)},
-                    {"安全方案", String.valueOf(schemeCount)},
-                    {"导出格式", request.getFormat()},
-                    {"生成引擎", getEngineName()}
+                    {"Version", document.getVersion() != null ? document.getVersion() : "-"},
+                    {"Generated At", LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))},
+                    {"Total APIs", String.valueOf(endpointCount)},
+                    {"Total Models", String.valueOf(modelCount)},
+                    {"Security Schemes", String.valueOf(schemeCount)},
+                    {"Export Format", request.getFormat()},
+                    {"Generation Engine", getEngineName()}
             };
             float startY = 580;
             for (String[] row : info) {
@@ -322,7 +322,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
             PDFont boldFont = fontReg.getBoldFont();
             PDFont regularFont = fontReg.getRegularFont();
 
-            PdfBoxTextUtils.drawText(cs, "目录", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
+            PdfBoxTextUtils.drawText(cs, "Table of Contents", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
             float y = 750;
             int index = 1;
             if (document.getEndpoints() != null) {
@@ -374,36 +374,36 @@ public class PdfBoxPdfExportService implements PdfExportService {
 
             // 摘要
             if (endpoint.getSummary() != null) {
-                PdfBoxTextUtils.drawText(cs, "摘要：" + endpoint.getSummary(),
+                PdfBoxTextUtils.drawText(cs, "Summary: " + endpoint.getSummary(),
                         regularFont, SIZE_BODY, x, layout.getCurrentY());
                 layout.advanceY(16);
             }
             // 描述
             if (endpoint.getDescription() != null && !endpoint.getDescription().equals(endpoint.getSummary())) {
-                PdfBoxTextUtils.drawText(cs, "描述：" + endpoint.getDescription(),
+                PdfBoxTextUtils.drawText(cs, "Description: " + endpoint.getDescription(),
                         regularFont, SIZE_BODY, x, layout.getCurrentY());
                 layout.advanceY(16);
             }
 
             // 参数表
             if (endpoint.getParameters() != null && !endpoint.getParameters().isEmpty()) {
-                drawSectionTitle(cs, layout, "请求参数", boldFont);
+                drawSectionTitle(cs, layout, "Request Parameters", boldFont);
                 String[][] rows = endpoint.getParameters().stream().map(p -> new String[]{
                         p.getName(),
                         p.getIn() != null ? p.getIn() : "-",
                         formatType(p),
-                        p.isRequired() ? "是" : "否",
+                        p.isRequired() ? "Yes" : "No",
                         p.getDescription() != null ? p.getDescription() : ""
                 }).toArray(String[][]::new);
                 renderTableSinglePage(cs, layout, fontReg,
-                        new String[]{"名称", "位置", "类型", "必填", "说明"},
+                        new String[]{"Name", "Location", "Type", "Required", "Description"},
                         new float[]{1.2f, 0.8f, 1.2f, 0.6f, 2.5f},
                         rows, x);
             }
 
             // 响应
             if (endpoint.getResponses() != null && !endpoint.getResponses().isEmpty()) {
-                drawSectionTitle(cs, layout, "响应", boldFont);
+                drawSectionTitle(cs, layout, "Response", boldFont);
                 for (ApiResponse resp : endpoint.getResponses()) {
                     PdfBoxTextUtils.drawText(cs, "HTTP " + resp.getStatusCode() + " - "
                                     + (resp.getDescription() != null ? resp.getDescription() : ""),
@@ -414,7 +414,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
 
             // 代码示例（单页模式，超长自动截断）
             if (request.isIncludeExamples() && endpoint.getExamples() != null && !endpoint.getExamples().isEmpty()) {
-                drawSectionTitle(cs, layout, "调用示例", boldFont);
+                drawSectionTitle(cs, layout, "Usage Example", boldFont);
                 for (CodeExample example : endpoint.getExamples()) {
                     PdfBoxTextUtils.drawText(cs, example.getLanguage().toUpperCase(),
                             boldFont, SIZE_TABLE, x, layout.getCurrentY());
@@ -505,7 +505,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
             PDFont boldFont = fontReg.getBoldFont();
             PDFont regularFont = fontReg.getRegularFont();
 
-            PdfBoxTextUtils.drawText(cs, "数据模型", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
+            PdfBoxTextUtils.drawText(cs, "Data Models", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
             layout.setCurrentY(750);
 
             for (ApiModel model : models) {
@@ -524,13 +524,13 @@ public class PdfBoxPdfExportService implements PdfExportService {
                     String[][] rows = model.getProperties().stream().map(p -> new String[]{
                             p.getName(),
                             formatType(p),
-                            model.getRequired() != null && model.getRequired().contains(p.getName()) ? "是" : "否",
+                            model.getRequired() != null && model.getRequired().contains(p.getName()) ? "Yes" : "No",
                             p.getDescription() != null ? p.getDescription() : ""
                     }).toArray(String[][]::new);
                     float[] widths = {1.2f, 1.5f, 0.6f, 2.5f};
                     float[] colWidths = tableRenderer.computeColumnWidths(widths, layout.getContentWidth());
                     tableRenderer.drawHeader(cs, layout, fontReg,
-                            new String[]{"字段", "类型", "必填", "说明"}, colWidths, layout.getMarginX());
+                            new String[]{"Field", "Type", "Required", "Description"}, colWidths, layout.getMarginX());
                     for (String[] row : rows) {
                         if (layout.needsNewPage()) {
                             break;
@@ -562,7 +562,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
         try (PDPageContentStream cs = new PDPageContentStream(pdfDoc, layout.getCurrentPage())) {
             PDFont boldFont = fontReg.getBoldFont();
 
-            PdfBoxTextUtils.drawText(cs, "安全方案", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
+            PdfBoxTextUtils.drawText(cs, "Security Schemes", boldFont, SIZE_HEADING, layout.getMarginX(), 780);
             layout.setCurrentY(750);
 
             String[][] rows = schemes.stream().map(s -> new String[]{
@@ -575,7 +575,7 @@ public class PdfBoxPdfExportService implements PdfExportService {
             float[] widths = {1.2f, 1.0f, 2.5f, 2.5f};
             float[] colWidths = tableRenderer.computeColumnWidths(widths, layout.getContentWidth());
             tableRenderer.drawHeader(cs, layout, fontReg,
-                    new String[]{"名称", "类型", "说明", "详情"},
+                    new String[]{"Name", "Type", "Description", "Details"},
                     colWidths, layout.getMarginX());
             for (String[] row : rows) {
                 tableRenderer.drawRow(cs, layout, fontReg, row, colWidths, layout.getMarginX());

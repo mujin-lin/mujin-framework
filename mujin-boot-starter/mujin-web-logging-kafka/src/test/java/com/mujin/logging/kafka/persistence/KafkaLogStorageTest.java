@@ -41,7 +41,7 @@ class KafkaLogStorageTest {
         OperationLogContext context = new OperationLogContext();
         context.setTraceId("trace-1");
         context.setBizId("order-001");
-        context.setDescription("创建订单");
+        context.setDescription("Create order");
 
         storage.save(context);
 

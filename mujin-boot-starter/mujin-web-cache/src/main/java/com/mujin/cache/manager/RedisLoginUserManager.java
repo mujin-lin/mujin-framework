@@ -48,8 +48,8 @@ public class RedisLoginUserManager implements LoginUserManager {
      **/
     @Override
     public void setLoginUser(LoginUserModel loginUser) {
-        Assert.notNull(loginUser.getCacheId(), "token为userId，设置Redis用户失败");
-        Assert.notNull(loginUser.getToken(), "token为null，设置Redis用户失败");
+        Assert.notNull(loginUser.getCacheId(), "token is userId, failed to set Redis user");
+        Assert.notNull(loginUser.getToken(), "token is null, failed to set Redis user");
 
         if (loginUser.isSingleLogin()) {
             // 检查redis中是否存储当前用户，如果有则删除，并重新添加

@@ -68,7 +68,7 @@ public class CodeExampleGenerator {
         example.setLanguage("curl");
         example.setTitle("cURL");
         example.setCode(sb.toString());
-        example.setDescription("使用 cURL 命令行调用接口");
+        example.setDescription("Call the API using cURL");
         return example;
     }
 
@@ -96,7 +96,7 @@ public class CodeExampleGenerator {
         example.setLanguage("java");
         example.setTitle("Java (HttpClient)");
         example.setCode(sb.toString());
-        example.setDescription("使用 JDK 11+ 自带 HttpClient 调用接口");
+        example.setDescription("Call the API using the JDK 11+ built-in HttpClient");
         return example;
     }
 
@@ -123,7 +123,7 @@ public class CodeExampleGenerator {
         example.setLanguage("python");
         example.setTitle("Python (requests)");
         example.setCode(sb.toString());
-        example.setDescription("使用 requests 库调用接口");
+        example.setDescription("Call the API using the Python requests library");
         return example;
     }
 
@@ -148,7 +148,7 @@ public class CodeExampleGenerator {
         example.setLanguage("javascript");
         example.setTitle("JavaScript (fetch)");
         example.setCode(sb.toString());
-        example.setDescription("使用浏览器原生 fetch 调用接口");
+        example.setDescription("Call the API using native browser fetch");
         return example;
     }
 

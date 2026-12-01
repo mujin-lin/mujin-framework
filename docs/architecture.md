@@ -180,8 +180,9 @@ flowchart TB
     Enable[@EnableCacheCustomizer<br/>basePackages + cacheType]
     Enable -->|扫描| Custom[业务 CacheManagerCacheNameCaching 实现]
     Enable --> Redis[RedisCacheManager]
-    Enable --> Simple[SimpleCacheManager<br/>本地 ExpiringMap]
-    Enable --> Mix[MixCacheManager<br/>两级缓存]
+    Enable --> Simple[SimpleCacheManager<br/>本地 Caffeine]
+    Enable --> Two[TwoLevelCacheManager<br/>Caffeine L1 + Redis L2]
+    Enable --> Mix[MixCacheManager<br/>业务自定义]
 
     Custom --> Redis
     Custom --> Simple

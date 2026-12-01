@@ -17,6 +17,7 @@ import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.core.type.ClassMetadata;
 import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.MetadataReaderFactory;
+import org.springframework.core.type.filter.AssignableTypeFilter;
 import org.springframework.core.type.filter.TypeFilter;
 
 import java.io.IOException;
@@ -214,20 +215,36 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
 
         @Override
         public boolean match(MetadataReader metadataReader, @NonNull MetadataReaderFactory metadataReaderFactory) {
-            return includeFlag == include(metadataReader.getClassMetadata());
+            return includeFlag == include(metadataReader, metadataReaderFactory);
         }
 
         /**
          * 对当前类的include检查，看是否要将当前类注入IOC
+         * <p>
+         * 检查顺序：接口/抽象类排除 → 元数据级接口归属判断（不触发类加载） → 公有无参构造检查。
+         * 未实现目标接口的类（常量类、工具类等）在元数据阶段即被零开销排除，
+         * 不会被实例化探测，也不会产生任何日志。
          *
-         * @param classMetadata class 数据读取
+         * @param metadataReader        class 数据读取
+         * @param metadataReaderFactory 元数据工厂
          * @return boolean
          * @author chenglin.wu
          * @date 2026-05-01
          */
-        private boolean include(ClassMetadata classMetadata) {
+        private boolean include(MetadataReader metadataReader, MetadataReaderFactory metadataReaderFactory) {
+            ClassMetadata classMetadata = metadataReader.getClassMetadata();
             // 如果当前扫描到的类是接口或者是抽象类，则返回false 不包含
             if (classMetadata.isInterface() || classMetadata.isAbstract()) {
+                return false;
+            }
+            // 元数据级归属判断（ASM 字节码层级遍历，不加载类）：
+            // 未实现/未继承目标接口的类直接排除，避免对无关类做反射构造探测
+            try {
+                if (!new AssignableTypeFilter(this.superClass).match(metadataReader, metadataReaderFactory)) {
+                    return false;
+                }
+            } catch (IOException e) {
+                log.debug("AssignableTypeFilter metadata check failed: {}", classMetadata.getClassName(), e);
                 return false;
             }
             Class<?> aClass = null;
@@ -235,38 +252,33 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
                 // 获取当前类的class对象
                 aClass = Class.forName(classMetadata.getClassName(), false, AbstractCacheNamePropertiesScanner.this.classLoader);
             } catch (ClassNotFoundException e) {
-                log.error("未找到缓存扫描类: ", e);
+                log.error("Scanned class not found: ", e);
             }
             if (Objects.isNull(aClass)) {
                 return false;
             }
 
-            // 针对class字节码对象的验证
-            return includeClassCheck(aClass);
+            // 仅目标接口实现类才检查公有无参构造
+            return this.hasPublicNoArgsConstructor(aClass);
         }
 
         /**
-         * 对当前类的 class 对象的检查
+         * 检查当前类是否存在非受保护、非私有的公有无参构造方法
          *
-         * @param clazz 当前扫描到的类的 class 对象
+         * @param clazz 目标接口的实现类
          * @return boolean
          * @author chenglin.wu
          * @date 2026-05-01
          */
-        private boolean includeClassCheck(Class<?> clazz) {
-            // 获取无参构造，如果当前class对象找不到无参构造，或者无参构造方法是受保护的或私有的，则排除当前扫描到的类
-            Constructor<?> constructor = null;
+        private boolean hasPublicNoArgsConstructor(Class<?> clazz) {
             try {
-                constructor = clazz.getConstructor();
+                Constructor<?> constructor = clazz.getConstructor();
+                return !Modifier.isProtected(constructor.getModifiers())
+                        && !Modifier.isPrivate(constructor.getModifiers());
             } catch (NoSuchMethodException e) {
-                log.error("当前对象没有无参构造方法，构建对象失败：", e);
-            }
-            if (Objects.isNull(constructor)
-                    || Modifier.isProtected(constructor.getModifiers())
-                    || Modifier.isPrivate(constructor.getModifiers())) {
+                log.debug("Cache config class {} lacks a public no-arg constructor, excluded from candidates", clazz.getName());
                 return false;
             }
-            return this.superClass.isAssignableFrom(clazz);
         }
     }
 

@@ -36,7 +36,7 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseResult<Void> handleBusiness(BusinessException e) {
-        log.warn("业务异常：errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg());
+        log.warn("Business exception: errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg());
         return ResponseUtils.fail(e.getErrCode(), e.getErrMsg());
     }
 
@@ -50,7 +50,7 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(FrameworkException.class)
     public ResponseResult<Void> handleFramework(FrameworkException e) {
-        log.error("框架异常：errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg(), e);
+        log.error("Framework exception: errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg(), e);
         return ResponseUtils.fail(e.getErrCode(), e.getErrMsg());
     }
 
@@ -64,7 +64,7 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(CommonsException.class)
     public ResponseResult<Void> handleCommons(CommonsException e) {
-        log.warn("通用异常：errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg());
+        log.warn("General exception: errCode={}, errMsg={}", e.getErrCode(), e.getErrMsg());
         return ResponseUtils.fail(e.getErrCode(), e.getErrMsg());
     }
 
@@ -78,9 +78,9 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(JsonProcessingException.class)
     public ResponseResult<Void> handleJson(JsonProcessingException e) {
-        log.error("JSON 序列化失败", e);
+        log.error("JSON serialization failed", e);
         return ResponseUtils.fail(DocumentErrorCode.SERIALIZE_FAILED.errorCode(),
-                "JSON 序列化失败：" + e.getOriginalMessage());
+                "JSON serialization failed: " + e.getOriginalMessage());
     }
 
     /**
@@ -93,9 +93,9 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(IOException.class)
     public ResponseResult<Void> handleIo(IOException e) {
-        log.error("IO 异常", e);
+        log.error("IO exception", e);
         return ResponseUtils.fail(DocumentErrorCode.EXPORT_FAILED.errorCode(),
-                "IO 异常：" + e.getMessage());
+                "IO exception: " + e.getMessage());
     }
 
     /**
@@ -108,8 +108,8 @@ public class DocumentExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ResponseResult<Void> handleAny(Exception e) {
-        log.error("未处理异常", e);
+        log.error("Unhandled exception", e);
         return ResponseUtils.fail(BaseErrorCode.UNKNOWN_ERROR.errorCode(),
-                "服务器内部错误：" + e.getMessage());
+                "Internal server error: " + e.getMessage());
     }
 }

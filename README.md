@@ -5,7 +5,7 @@
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![JDK](https://img.shields.io/badge/JDK-21%2B-orange.svg)](https://openjdk.org/projects/jdk/21/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.8-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Maven](https://img.shields.io/badge/Maven-3.9%2B-blue.svg)](https://maven.apache.org/)
 [![Code Style](https://img.shields.io/badge/code%20style-checkstyle-success.svg)](checkstyle.xml)
 
@@ -26,7 +26,7 @@
 | 📄 CSV        | 对象 ↔ CSV 双向转换，支持 `@CsvProperty` / `@CsvIgnore` 自定义                 |
 | 🌐 Web 增强    | CORS、请求日志、统一响应 `ResponseResult`、`@LoginCheck`、`@AccessLimit`       |
 | 🔐 安全       | 校验器链（`SecurityValidator`）、请求体多次读取包装                            |
-| ⚡️ 缓存       | Redis + 本地 `ExpiringMap`、`@EnableCacheCustomizer` 注解式 cacheName 与 TTL   |
+| ⚡️ 缓存       | Redis + 本地 `Caffeine` + 两级缓存（跨节点失效通知）、`@EnableCacheCustomizer` 注解式 cacheName 与 TTL |
 | 🗃️ ORM        | MyBatis-Plus 增强：自动填充、`@SearchColumn` 动态查询、`DefaultEntity`         |
 | 📜 操作日志    | `@OperationLog` AOP 织入 + 异步执行 + `@LogMask` 脱敏 + DB/FILE/Kafka 三种后端 |
 | 📑 接口文档    | 基于 springdoc-openapi 2.7 + Apache PDFBox 3 的 OpenAPI 3 / Swagger UI / PDF  |
@@ -71,7 +71,7 @@ mujin-framework
 ├── mujin-boot-starter/                  # Spring Boot 自动装配
 │   ├── mujin-web-boot-starter/          # 入口装配（CommonsProperties / CORS / 请求日志）
 │   ├── mujin-web-security/              # 安全：校验器链 + 请求体包装
-│   ├── mujin-web-cache/                 # 缓存：Redis / 本地 ExpiringMap
+│   ├── mujin-web-cache/                 # 缓存：Redis / 本地 Caffeine / 两级缓存
 │   ├── mujin-web-orm/                   # ORM：MyBatis-Plus 增强
 │   ├── mujin-web-logging/               # 操作日志：注解 / 采集器 / AOP / 异步 / FILE
 │   ├── mujin-web-logging-db/            # 操作日志 DB 存储（MyBatis-Plus + 自动建表）
@@ -446,7 +446,7 @@ public class Application { }
 | 实体基类 | `com.mujin.orm.entity.BaseEntity<ID>` | 抽象基类，强制 getId/setId |
 | 默认实体 | `com.mujin.orm.entity.DefaultEntity` | 含 createBy / updateBy / createTime / updateTime / delFlag（带自动填充 + 逻辑删除） |
 | 搜索基类 | `com.mujin.orm.dto.SearchBase` | 动态查询条件父类 |
-| 分页基类 | `com.mujin.orm.dto.PageDto<T>` | 内置 `Page<T>` + 扩展字段 |
+| 分页基类 | `com.mujin.orm.dto.PageDto<T, S>` | 内置 `Page<T>` + 扩展字段，`S` 为搜索模板类型 |
 | 搜索 DTO | `com.mujin.orm.dto.SearchPageDto` / `EntityPageDto` | 与 PageDto 配套 |
 | 注解 | `@EnableAutoFill(basePackages)` | 启用自动填充扫描 |
 | 注解 | `@SearchColumn(value, exist)` | 字段级，标记参与 queryWrapper 构造 |
@@ -990,13 +990,13 @@ iText 7 自 2021 年起改用 AGPL v3 许可证，强传染协议——任何"�
 | 维度 | 版本 | 备注 |
 | --- | --- | --- |
 | JDK | 21 | 启用 `-parameters` |
-| Spring Boot | 3.5.8 | 父 BOM 统一管理 |
+| Spring Boot | 3.5.16 | 父 BOM 统一管理 |
 | Lombok | 1.18.42 | 必须使用，注解处理器已配置 |
 | Hutool | 5.8.41 | 工具库，引入 hutool-bom |
 | Jackson | 2.19.2 | databind + jsr310 |
 | commons-lang3 | 3.20.0 | Apache Commons Lang |
-| MyBatis-Plus | 3.5.15 | ORM（仅 mujin-web-orm 引入） |
-| ExpiringMap | 0.5.11 | 本地过期缓存 |
+| MyBatis-Plus | 3.5.19 | ORM（仅 mujin-web-orm 引入） |
+| Caffeine | Spring Boot BOM | 本地过期缓存（替代 ExpiringMap） |
 | springdoc-openapi | 2.7.0 | OpenAPI 3 / Swagger UI |
 | Apache PDFBox | 3.0.3 | PDF 导出（仅 mujin-web-document） |
 | Apache POI / OpenHTMLtoPDF | — | 后续版本可选 |

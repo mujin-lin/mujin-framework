@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class SearchPageDto<T, S> extends PageDto<T> {
+public class SearchPageDto<T, S> extends PageDto<T, S> {
     /**
      * 搜索模板
      */

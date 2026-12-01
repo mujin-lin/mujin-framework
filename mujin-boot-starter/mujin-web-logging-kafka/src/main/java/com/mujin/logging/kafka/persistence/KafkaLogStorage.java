@@ -53,7 +53,7 @@ public class KafkaLogStorage implements LogStorage {
             String value = JsonUtil.toJson(ContextJsonMapper.toMap(context));
             kafkaTemplate.send(topic, key, value);
         } catch (Exception e) {
-            LOG.warn("[OPERATION-LOG] Kafka 发送失败：topic={}, err={}", topic, e.getMessage(), e);
+            LOG.warn("[OPERATION-LOG] Kafka send failed: topic={}, err={}", topic, e.getMessage(), e);
         }
     }
 

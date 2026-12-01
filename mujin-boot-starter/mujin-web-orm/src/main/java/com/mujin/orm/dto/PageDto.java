@@ -14,7 +14,7 @@ import java.util.List;
  */
 @Data
 @SuppressWarnings("unused")
-public abstract class PageDto<T> {
+public abstract class PageDto<T, S> {
     /**
      * 系统自带的分页对象
      */
@@ -30,5 +30,5 @@ public abstract class PageDto<T> {
      * @return S
      * @date 2025/12/27
      */
-    public abstract <S> S getSearchExample();
+    public abstract S getSearchExample();
 }

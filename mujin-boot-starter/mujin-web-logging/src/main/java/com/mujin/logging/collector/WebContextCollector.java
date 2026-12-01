@@ -73,7 +73,7 @@ public class WebContextCollector implements OperationLogCollector {
             }
         } catch (Exception e) {
             // 任何异常都不污染主流程，仅打 warn
-            LOG.warn("[OPERATION-LOG] Web 上下文采集失败：{}", e.getMessage());
+            LOG.warn("[OPERATION-LOG] Failed to collect web context: {}", e.getMessage());
         }
     }
 

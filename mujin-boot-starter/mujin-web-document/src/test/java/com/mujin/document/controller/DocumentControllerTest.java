@@ -74,19 +74,19 @@ class DocumentControllerTest {
         ApiEndpoint e1 = new ApiEndpoint();
         e1.setMethod("GET");
         e1.setPath("/users");
-        e1.setSummary("用户列表");
+        e1.setSummary("User list");
         e1.setGroup("user");
         ApiEndpoint e2 = new ApiEndpoint();
         e2.setMethod("POST");
         e2.setPath("/orders");
-        e2.setSummary("创建订单");
+        e2.setSummary("Create order");
         e2.setGroup("order");
         doc.setEndpoints(new ArrayList<>(List.of(e1, e2)));
         return doc;
     }
 
     @Test
-    @DisplayName("GET /api-docs/groups 默认参数")
+    @DisplayName("GET /api-docs/groups with default parameters")
     void testGetGroups() throws Exception {
         mockMvc.perform(get("/api-docs/groups"))
                 .andExpect(status().isOk())
@@ -95,7 +95,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/groups 带分页")
+    @DisplayName("GET /api-docs/groups with pagination")
     void testGetGroupsPaged() throws Exception {
         mockMvc.perform(get("/api-docs/groups")
                         .param("page", "0")
@@ -105,7 +105,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/groups 带搜索过滤")
+    @DisplayName("GET /api-docs/groups with a search filter")
     void testGetGroupsSearch() throws Exception {
         mockMvc.perform(get("/api-docs/groups")
                         .param("search", "use"))
@@ -115,7 +115,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/groups 参数非法返回 6005")
+    @DisplayName("GET /api-docs/groups returns 6005 for invalid parameters")
     void testGetGroupsInvalidParam() throws Exception {
         mockMvc.perform(get("/api-docs/groups")
                         .param("page", "-1"))
@@ -124,7 +124,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/spec/{group} 不存在的分组返回 6002")
+    @DisplayName("GET /api-docs/spec/{group} returns 6002 for a missing group")
     void testGetSpecNotFound() throws Exception {
         mockMvc.perform(get("/api-docs/spec/nonexistent"))
                 .andExpect(status().isOk())
@@ -132,7 +132,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/export/json 返回 ok")
+    @DisplayName("GET /api-docs/export/json returns ok")
     void testExportJson() throws Exception {
 //        mockMvc.perform(get("/api-docs/export/json"))
 //                .andExpect(status().isOk())
@@ -140,7 +140,7 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/endpoints 列出端点")
+    @DisplayName("GET /api-docs/endpoints lists endpoints")
     void testListEndpoints() throws Exception {
         mockMvc.perform(get("/api-docs/endpoints"))
                 .andExpect(status().isOk())
@@ -149,10 +149,10 @@ class DocumentControllerTest {
     }
 
     @Test
-    @DisplayName("GET /api-docs/endpoints 带搜索过滤")
+    @DisplayName("GET /api-docs/endpoints with a search filter")
     void testListEndpointsSearch() throws Exception {
         mockMvc.perform(get("/api-docs/endpoints")
-                        .param("search", "用户"))
+                        .param("search", "User"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resData.total").value(1));
     }

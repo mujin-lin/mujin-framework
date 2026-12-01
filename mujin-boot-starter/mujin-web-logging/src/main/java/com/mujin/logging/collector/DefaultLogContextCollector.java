@@ -50,7 +50,7 @@ public class DefaultLogContextCollector implements OperationLogCollector {
             try {
                 collector.collect(context, joinPoint, annotation);
             } catch (Exception e) {
-                LOG.warn("[OPERATION-LOG] collector={} 执行失败：{}",
+                LOG.warn("[OPERATION-LOG] collector={} execution failed: {}",
                         collector.getClass().getSimpleName(), e.getMessage());
             }
         }

@@ -30,7 +30,7 @@ class PdfBoxTableRendererTest {
     }
 
     @Test
-    @DisplayName("computeColumnWidths：按比例切分总宽")
+    @DisplayName("computeColumnWidths splits the total width proportionally")
     void testComputeColumnWidths() {
         float[] widths = {1.0f, 2.0f, 1.0f};
         float[] result = renderer.computeColumnWidths(widths, 400f);
@@ -38,7 +38,7 @@ class PdfBoxTableRendererTest {
     }
 
     @Test
-    @DisplayName("computeColumnWidths：总和为 0 时按 0 处理")
+    @DisplayName("computeColumnWidths treats a zero total as 0")
     void testComputeColumnWidthsZeroRatio() {
         float[] widths = {0f, 0f};
         float[] result = renderer.computeColumnWidths(widths, 400f);
@@ -47,7 +47,7 @@ class PdfBoxTableRendererTest {
     }
 
     @Test
-    @DisplayName("truncate：长文本截断并加省略号")
+    @DisplayName("truncate cuts long text and appends an ellipsis")
     void testTruncateLong() {
         String result = PdfBoxTableRenderer.truncate("abcdefghijklmnopqrstuvwxyz", 10);
         assertThat(result).hasSize(10);
@@ -56,14 +56,14 @@ class PdfBoxTableRendererTest {
     }
 
     @Test
-    @DisplayName("truncate：短文本不截断")
+    @DisplayName("truncate does not cut short text")
     void testTruncateShort() {
         assertThat(PdfBoxTableRenderer.truncate("abc", 10)).isEqualTo("abc");
         assertThat(PdfBoxTableRenderer.truncate(null, 10)).isEqualTo("");
     }
 
     @Test
-    @DisplayName("truncate：恰好等于 maxLen 不截断")
+    @DisplayName("truncate does not cut text exactly of maxLen")
     void testTruncateExact() {
         assertThat(PdfBoxTableRenderer.truncate("abcdefghij", 10)).isEqualTo("abcdefghij");
     }

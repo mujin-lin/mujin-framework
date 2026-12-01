@@ -52,7 +52,7 @@ public class OperationLogSchemaInitializer implements ApplicationRunner {
         }
         DataSource dataSource = resolveDataSource();
         if (dataSource == null) {
-            LOG.warn("[OPERATION-LOG] 自动建表跳过：未找到 DataSource Bean");
+            LOG.warn("[OPERATION-LOG] Auto table creation skipped: no DataSource bean found");
             return;
         }
 
@@ -62,7 +62,7 @@ public class OperationLogSchemaInitializer implements ApplicationRunner {
             ensureTable(connection, OperationLogDdlProvider.OPERATION_LOG_PARAM_DDL, tablePrefix);
         } catch (SQLException e) {
             // 启动失败容忍：仅 warn，不抛
-            LOG.warn("[OPERATION-LOG] 自动建表失败：{}", e.getMessage(), e);
+            LOG.warn("[OPERATION-LOG] Auto table creation failed: {}", e.getMessage(), e);
         }
     }
 
@@ -77,7 +77,7 @@ public class OperationLogSchemaInitializer implements ApplicationRunner {
             try {
                 return applicationContext.getBean(name, DataSource.class);
             } catch (Exception e) {
-                LOG.warn("[OPERATION-LOG] 指定数据源 [{}] 解析失败，使用默认数据源：{}", name, e.getMessage());
+                LOG.warn("[OPERATION-LOG] Failed to resolve the specified datasource [{}], using the default datasource: {}", name, e.getMessage());
             }
         }
         try {
@@ -104,7 +104,7 @@ public class OperationLogSchemaInitializer implements ApplicationRunner {
         }
         try (Statement statement = connection.createStatement()) {
             statement.execute(sql);
-            LOG.info("[OPERATION-LOG] 自动建表成功：{}", tableName);
+            LOG.info("[OPERATION-LOG] Auto table creation succeeded: {}", tableName);
         }
     }
 

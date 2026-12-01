@@ -12,7 +12,7 @@
 1. **实体基类** —— `BaseEntity<ID>` / `DefaultEntity`（含 createBy/updateBy/createTime/updateTime/delFlag）
 2. **自动填充机制** —— `@EnableAutoFill` 注解扫描自定义 `InsertFillColumnHandler` / `UpdateFillColumnHandler`
 3. **动态查询构造器** —— `@SearchColumn` 注解 + `SearchBase` 基类
-4. **分页 DTO** —— `PageDto<T>` / `SearchPageDto` / `EntityPageDto`
+4. **分页 DTO** —— `PageDto<T, S>` / `SearchPageDto` / `EntityPageDto`
 5. **MyBatis-Plus 插件链** —— 分页 / 乐观锁 / 防全表更新（按配置开关）
 
 ---
@@ -211,26 +211,27 @@ public class UserService extends ServiceImpl<UserMapper, User> {
 
 ## 7. 分页 DTO
 
-### 7.1 `PageDto<T>`
+### 7.1 `PageDto<T, S>`
 
 ```java
 @Data
-public class PageDto<T> {
+public class PageDto<T, S> {
     private long pageNum = 1;
     private long pageSize = 10;
     private long total;
     private List<T> records;
     private PageExtra extra;                  // 扩展字段
+    public abstract S getSearchExample();     // S 为搜索模板类型
 }
 ```
 
-### 7.2 `SearchPageDto`
+### 7.2 `SearchPageDto<T, S>`
 
-继承 `PageDto` 并携带 `SearchBase`，用于搜索 + 分页一体：
+继承 `PageDto<T, S>` 并携带 `SearchBase`，用于搜索 + 分页一体：
 
 ```java
 @Data
-public class UserSearchPageDto extends SearchPageDto<User> {
+public class UserSearchPageDto extends SearchPageDto<User, UserSearch> {
     @SearchColumn("user_name")
     private String userName;
 }
@@ -238,7 +239,7 @@ public class UserSearchPageDto extends SearchPageDto<User> {
 
 ### 7.3 `EntityPageDto<Entity>`
 
-继承 `PageDto` 并携带实体类型，用于按实体分页：
+继承 `PageDto<T, T>` 并携带实体类型，用于按实体分页（搜索模板即实体本身）：
 
 ```java
 @Data
@@ -360,4 +361,4 @@ public class UserController {
 在实体字段上标注 `@Version`，并在 `application.yml` 启用 `optimistic-locker: true`。
 
 **Q4：分页插件不生效？**  
-检查 `open-page-interceptor: true` 且 Mapper 继承 `BaseMapper`。
+检查 `open-page-interceptor: true` 且 Mapper 继承 `SelectResultDynamicMapper`。

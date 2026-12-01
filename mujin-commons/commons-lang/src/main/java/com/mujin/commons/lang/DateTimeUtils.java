@@ -58,7 +58,7 @@ public final class DateTimeUtils {
                 date = new Date((Integer) time);
             }
         } else {
-            throw new Exception("时间类型数据错误");
+            throw new Exception("Invalid time type");
         }
         return date;
     }
@@ -95,7 +95,7 @@ public final class DateTimeUtils {
                 date = (long) time;
             }
         } else {
-            throw new Exception("请输入正确时间类型");
+            throw new Exception("Invalid time format");
         }
         return date;
     }
@@ -130,7 +130,7 @@ public final class DateTimeUtils {
                 date = sdf.format(new Date((long) time));
             }
         } else {
-            throw new Exception("请输入正确时间类型");
+            throw new Exception("Invalid time format");
         }
         return date;
     }
@@ -274,7 +274,7 @@ public final class DateTimeUtils {
      */
     public static Date getDateFromTime(Date time) throws Exception {
         if (time == null) {
-            throw new Exception("传入时间为null");
+            throw new Exception("Input time is null");
         }
         SimpleDateFormat df = new SimpleDateFormat(TimeFormat.DATE.getValue());
         return df.parse(df.format(time));
@@ -293,7 +293,7 @@ public final class DateTimeUtils {
         if (date1 == null && date2 == null) {
             return 0;
         } else if (date1 == null || date2 == null) {
-            throw new Exception("传入时间不同时为null，无法进行比较");
+            throw new Exception("Input time is null, cannot compare");
         }
         // 获取两个时间代表的毫秒数
         long d1 = objectToLong(date1);
@@ -378,7 +378,7 @@ public final class DateTimeUtils {
     public static boolean Date1BeforeDate2(Date date1, Date date2, boolean flag) throws Exception {
         boolean result = true;
         if (date1 == null || date2 == null) {
-            throw new Exception("传入时间为null!");
+            throw new Exception("Input time is null!");
         } else {
             if (date1.getTime() > date2.getTime()) {
                 result = false;
@@ -401,7 +401,7 @@ public final class DateTimeUtils {
     public static boolean dateBetween(Date date, Date beginTime, Date endTime) throws Exception {
         boolean result = true;
         if (date == null || beginTime == null || endTime == null) {
-            throw new Exception("传入时间为null!");
+            throw new Exception("Input time is null!");
         } else {
             long time = date.getTime();
             if (time <= beginTime.getTime() || time >= endTime.getTime()) {

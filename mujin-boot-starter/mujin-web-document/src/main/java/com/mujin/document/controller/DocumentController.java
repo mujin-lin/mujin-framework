@@ -74,10 +74,10 @@ public class DocumentController {
             @RequestParam(name = "size", defaultValue = "20") int size,
             @RequestParam(name = "search", required = false) String search) {
         if (page < 0) {
-            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "page 必须 ≥ 0");
+            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "page must be >= 0");
         }
         if (size < -1 || size == 0) {
-            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "size 必须 -1 或 > 0");
+            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "size must be -1 or > 0");
         }
 
         List<String> all = groupedOpenApis.stream()
@@ -113,7 +113,7 @@ public class DocumentController {
         OpenAPI openApi = findOpenApiByGroup(group);
         if (openApi == null) {
             throw new BusinessException(DocumentErrorCode.SPEC_NOT_FOUND,
-                    "分组不存在：" + group);
+                    "Group not found: " + group);
         }
 
         OpenAPI filtered = filterOpenApiBySearch(openApi, search);
@@ -123,7 +123,7 @@ public class DocumentController {
         } catch (JsonProcessingException e) {
             // 由 DocumentExceptionHandler 处理
             throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
-                    "序列化 OpenAPI 失败：" + e.getOriginalMessage(), e);
+                    "Failed to serialize OpenAPI: " + e.getOriginalMessage(), e);
         }
     }
 
@@ -149,7 +149,7 @@ public class DocumentController {
             return ResponseEntity.ok().headers(headers).body(yaml);
         } catch (JsonProcessingException e) {
             throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
-                    "YAML 序列化失败：" + e.getOriginalMessage(), e);
+                    "Failed to serialize YAML: " + e.getOriginalMessage(), e);
         }
     }
 
@@ -175,7 +175,7 @@ public class DocumentController {
             return ResponseEntity.ok().headers(headers).body(json);
         } catch (JsonProcessingException e) {
             throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
-                    "JSON 序列化失败：" + e.getOriginalMessage(), e);
+                    "JSON serialization failed: " + e.getOriginalMessage(), e);
         }
     }
 
@@ -201,7 +201,7 @@ public class DocumentController {
             return ResponseEntity.ok().headers(headers).body(pdfBytes);
         } catch (Exception e) {
             throw new BusinessException(DocumentErrorCode.EXPORT_FAILED,
-                    "PDF 导出失败：" + e.getMessage(), e);
+                    "PDF export failed: " + e.getMessage(), e);
         }
     }
 
@@ -266,7 +266,7 @@ public class DocumentController {
     private OpenAPI filterOpenApiByGroups(OpenAPI source, List<String> groups) {
         // 简化策略：springdoc 2.7 不暴露分组 OpenAPI，这里直接返回原对象
         // 完整实现需对 paths 做精确过滤（按 operationId 前缀或 tag）
-        log.debug("按分组过滤 OpenAPI，分组：{}（简化实现：返回完整 OpenAPI）", groups);
+        log.debug("Filter OpenAPI by group: {} (simplified: returns the full OpenAPI)", groups);
         return source;
     }
 

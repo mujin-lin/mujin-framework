@@ -100,7 +100,7 @@ public class DocumentAutoConfiguration implements WebMvcConfigurer {
 
         Server server = new Server()
                 .url("/")
-                .description("默认服务器");
+                .description("Default server");
         openAPI.addServersItem(server);
 
         return openAPI;

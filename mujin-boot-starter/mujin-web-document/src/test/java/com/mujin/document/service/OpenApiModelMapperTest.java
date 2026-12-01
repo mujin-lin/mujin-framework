@@ -44,26 +44,26 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertTag：提取 name/description/externalDocs")
+    @DisplayName("convertTag extracts name/description/externalDocs")
     void testConvertTag() {
         Tag tag = new Tag();
-        tag.setName("用户");
-        tag.setDescription("用户管理相关");
+        tag.setName("User");
+        tag.setDescription("User management");
         ExternalDocumentation extDocs = new ExternalDocumentation();
         extDocs.setUrl("https://docs.example.com");
-        extDocs.setDescription("用户文档");
+        extDocs.setDescription("User Documentation");
         tag.setExternalDocs(extDocs);
 
         ApiTag result = mapper.convertTag(tag);
 
-        assertThat(result.getName()).isEqualTo("用户");
-        assertThat(result.getDescription()).isEqualTo("用户管理相关");
+        assertThat(result.getName()).isEqualTo("User");
+        assertThat(result.getDescription()).isEqualTo("User management");
         assertThat(result.getExternalDocsUrl()).isEqualTo("https://docs.example.com");
-        assertThat(result.getExternalDocsDescription()).isEqualTo("用户文档");
+        assertThat(result.getExternalDocsDescription()).isEqualTo("User Documentation");
     }
 
     @Test
-    @DisplayName("convertTag：externalDocs 为 null 不抛异常")
+    @DisplayName("convertTag does not throw when externalDocs is null")
     void testConvertTagNoExternalDocs() {
         Tag tag = new Tag();
         tag.setName("test");
@@ -75,12 +75,12 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertParameter：基本类型 + enum + required")
+    @DisplayName("convertParameter with primitive + enum + required")
     void testConvertParameter() {
         Parameter param = new Parameter();
         param.setName("pageSize");
         param.setIn("query");
-        param.setDescription("分页大小");
+        param.setDescription("Page Size");
         param.setRequired(true);
         Schema<Integer> schema = new Schema<>();
         schema.setType("integer");
@@ -101,7 +101,7 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertParameter：schema 为 null 时不抛异常")
+    @DisplayName("convertParameter does not throw when schema is null")
     void testConvertParameterSchemaNull() {
         Parameter param = new Parameter();
         param.setName("test");
@@ -114,10 +114,10 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertRequestBody：$ref 类型")
+    @DisplayName("convertRequestBody with a $ref type")
     void testConvertRequestBodyRef() {
         RequestBody body = new RequestBody();
-        body.setDescription("请求体");
+        body.setDescription("Request Body");
         body.setRequired(true);
         Schema<?> schema = new Schema<>();
         schema.set$ref("#/components/schemas/UserDTO");
@@ -136,10 +136,10 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertResponses：含 headers 与 body 引用")
+    @DisplayName("convertResponses with headers and body references")
     void testConvertResponses() {
         io.swagger.v3.oas.models.responses.ApiResponse ok = new io.swagger.v3.oas.models.responses.ApiResponse();
-        ok.setDescription("成功");
+        ok.setDescription("Success");
         Content content = new Content();
         MediaType mt = new MediaType();
         Schema<?> schema = new Schema<>();
@@ -160,7 +160,7 @@ class OpenApiModelMapperTest {
         assertThat(result).hasSize(1);
         ApiResponse r = result.get(0);
         assertThat(r.getStatusCode()).isEqualTo("200");
-        assertThat(r.getDescription()).isEqualTo("成功");
+        assertThat(r.getDescription()).isEqualTo("Success");
         assertThat(r.getContentTypes()).contains("application/json");
         assertThat(r.getBody().getSchemaRef()).isEqualTo("#/components/schemas/UserVO");
         assertThat(r.getHeaders()).hasSize(1);
@@ -169,10 +169,10 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertModel：含 required 与 allOf 父类引用")
+    @DisplayName("convertModel with required fields and allOf parent reference")
     void testConvertModel() {
         Schema<?> schema = new Schema<>();
-        schema.setDescription("用户 DTO");
+        schema.setDescription("User DTO");
         schema.setType("object");
         schema.setRequired(List.of("name", "email"));
 
@@ -181,8 +181,8 @@ class OpenApiModelMapperTest {
         schema.setAllOf(List.of(parent));
 
         Map<String, Schema> properties = new HashMap<>();
-        properties.put("name", new Schema<>().type("string").description("姓名"));
-        properties.put("email", new Schema<>().type("string").description("邮箱"));
+        properties.put("name", new Schema<>().type("string").description("Name"));
+        properties.put("email", new Schema<>().type("string").description("Email"));
         schema.setProperties(properties);
 
         ApiModel model = mapper.convertModel("UserDTO", schema, properties);
@@ -195,7 +195,7 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertSchemaProperties：含 array + $ref")
+    @DisplayName("convertSchemaProperties with array + $ref")
     void testConvertSchemaPropertiesArrayRef() {
         Schema<?> schema = new Schema<>();
         Map<String, Schema> properties = new HashMap<>();
@@ -216,7 +216,7 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertSchemaProperties：properties 为 null 返回空列表")
+    @DisplayName("convertSchemaProperties returns an empty list when properties is null")
     void testConvertSchemaPropertiesNull() {
         Schema<?> schema = new Schema<>();
 
@@ -226,7 +226,7 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertSecuritySchemes：从 Components 提取所有安全方案")
+    @DisplayName("convertSecuritySchemes extracts all security schemes from Components")
     void testConvertSecuritySchemes() {
         Components components = new Components();
         SecurityScheme bearer = new SecurityScheme();
@@ -247,7 +247,7 @@ class OpenApiModelMapperTest {
     }
 
     @Test
-    @DisplayName("convertSecuritySchemes：components 为空时返回空列表")
+    @DisplayName("convertSecuritySchemes returns an empty list when components is null")
     void testConvertSecuritySchemesEmpty() {
         assertThat(mapper.convertSecuritySchemes(null)).isEmpty();
         assertThat(mapper.convertSecuritySchemes(new Components())).isEmpty();

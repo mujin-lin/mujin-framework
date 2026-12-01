@@ -152,7 +152,7 @@ public class OperationLogAspect {
         } catch (RejectedExecutionException ex) {
             // 队列满、shutdown 中等场景：CallerRunsPolicy 内部已可能处理，
             // 此处再兜底一次同步执行，确保不丢日志
-            LOG.warn("[OPERATION-LOG] 异步队列拒绝，降级为同步写入：{}", ex.getMessage());
+            LOG.warn("[OPERATION-LOG] Async queue rejected, falling back to a synchronous write: {}", ex.getMessage());
             task.run();
         }
     }
@@ -167,7 +167,7 @@ public class OperationLogAspect {
         try {
             storage.save(context);
         } catch (Exception e) {
-            LOG.warn("[OPERATION-LOG] 持久化失败：{}", e.getMessage(), e);
+            LOG.warn("[OPERATION-LOG] Persistence failed: {}", e.getMessage(), e);
         }
     }
 }

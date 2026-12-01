@@ -26,7 +26,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("默认配置：A4 + 20mm 边距")
+    @DisplayName("default config: A4 with 20mm margins")
     void testDefaultConfig() {
         assertThat(layout.getPageSize().getWidth()).isEqualTo(595f);
         assertThat(layout.getPageSize().getHeight()).isEqualTo(842f);
@@ -36,7 +36,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("resolvePageSize：A4 / LETTER / 默认")
+    @DisplayName("resolvePageSize with A4 / LETTER / default")
     void testResolvePageSize() {
         assertThat(PdfBoxLayoutEngine.resolvePageSize("A4").getWidth()).isEqualTo(595f);
         assertThat(PdfBoxLayoutEngine.resolvePageSize("LETTER").getWidth()).isEqualTo(612f);
@@ -45,7 +45,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("configure：自定义页面尺寸与边距")
+    @DisplayName("configure with a custom page size and margins")
     void testConfigure() {
         layout.configure("LETTER", 10f);
         assertThat(layout.getPageSize().getWidth()).isEqualTo(612f);
@@ -53,7 +53,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("newPage：重置 Y 到顶部")
+    @DisplayName("newPage resets Y to the top")
     void testNewPage() {
         layout.advanceY(100);
         layout.newPage();
@@ -63,7 +63,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("advanceY：Y 坐标递减")
+    @DisplayName("advanceY decrements the Y coordinate")
     void testAdvanceY() {
         float before = layout.getCurrentY();
         layout.advanceY(30);
@@ -71,7 +71,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("needsNewPage：低于边距返回 true")
+    @DisplayName("needsNewPage returns true below the margin")
     void testNeedsNewPage() {
         layout.setCurrentY(10);
         assertThat(layout.needsNewPage()).isTrue();
@@ -80,7 +80,7 @@ class PdfBoxLayoutEngineTest {
     }
 
     @Test
-    @DisplayName("getContentWidth：页面宽 - 2 × 边距")
+    @DisplayName("getContentWidth equals page width minus twice the margin")
     void testGetContentWidth() {
         layout.configure("A4", 20);
         float expected = 595f - 2 * (20f * 2.83465f);

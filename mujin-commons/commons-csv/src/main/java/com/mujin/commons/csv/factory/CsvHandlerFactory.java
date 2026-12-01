@@ -366,7 +366,7 @@ public class CsvHandlerFactory {
             String header = rowNumHeaderMap.get(i);
             FieldCacheEntry fieldCacheEntry = headerAliasEntry.get(header);
             if (Objects.isNull(fieldCacheEntry)) {
-                log.warn("没有找到当前header ：{} 对应的解析方法，请检查", header);
+                log.warn("No parser method found for header: {}, please check", header);
                 continue;
             }
             // 当前列数据

@@ -24,7 +24,7 @@ public class DocumentProperties {
     /**
      * 文档标题
      */
-    private String title = "Mujin Framework API 文档";
+    private String title = "Mujin Framework API Documentation";
 
     /**
      * 文档版本
@@ -34,7 +34,7 @@ public class DocumentProperties {
     /**
      * 文档描述
      */
-    private String description = "基于 OpenAPI 3.0 规范自动生成的接口文档";
+    private String description = "API documentation auto-generated based on the OpenAPI 3.0 specification";
 
     /**
      * 服务条款 URL

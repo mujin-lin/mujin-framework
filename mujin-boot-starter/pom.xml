@@ -22,7 +22,6 @@
         <module>mujin-web-logging</module>
         <module>mujin-web-logging-db</module>
         <module>mujin-web-logging-kafka</module>
-        <module>mujin-web-model</module>
         <module>mujin-web-document</module>
     </modules>
 

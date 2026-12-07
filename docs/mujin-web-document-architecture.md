@@ -84,7 +84,7 @@ com.mujin.document/
 - 缓存库：Caffeine（由 Spring Boot 3.5 BOM 统一管理版本）
 - 缓存粒度：`OpenApiParserService.parseAllGroups()` 整体结果
 - 缓存 key：`OpenAPI.hashCode() * 31 + groupedOpenApis.size()`
-- 缓存配置：`mujin.document.cache.{enabled, ttl-seconds, max-size}`
+- 缓存配置：`mujin.web.config.document.cache.{enabled, ttl-seconds, max-size}`
 - TTL 默认 300 秒；容量上限默认 100（LRU）
 - 提供 `invalidateCache()` 方法供配置热更新时手动清空
 
@@ -104,7 +104,7 @@ com.mujin.document/
 ```java
 @Bean
 @ConditionalOnMissingBean
-@ConditionalOnProperty(prefix = "mujin.document.pdf-export", name = "engine", havingValue = "ITEXT")
+@ConditionalOnProperty(prefix = "mujin.web.config.document.pdf-export", name = "engine", havingValue = "ITEXT")
 public PdfExportService iTextPdfExportService() {
     return new ITextPdfExportService(properties);
 }
@@ -133,24 +133,26 @@ public PdfExportService iTextPdfExportService() {
 
 ```yaml
 mujin:
-  document:
-    enabled: true
-    title: "MyApp API 文档"
-    version: "1.0.0"
-    pdf-export:
-      enabled: true
-      engine: PDFBOX
-      font-path: "C:/Windows/Fonts/msyh.ttc"  # 中文字体
-      page-size: A4
-      margin: 20
-    cache:
-      enabled: true
-      ttl-seconds: 300
-      max-size: 100
-    groups:
-      - name: "user"
-        displayName: "用户管理"
-        packagesToScan: ["com.example.controller.user"]
+  web:
+    config:
+      document:
+        enabled: true
+        title: "MyApp API 文档"
+        version: "1.0.0"
+        pdf-export:
+          enabled: true
+          engine: PDFBOX
+          font-path: "C:/Windows/Fonts/msyh.ttc"  # 中文字体
+          page-size: A4
+          margin: 20
+        cache:
+          enabled: true
+          ttl-seconds: 300
+          max-size: 100
+        groups:
+          - name: "user"
+            displayName: "用户管理"
+            packagesToScan: ["com.example.controller.user"]
 ```
 
 ## 7. API 列表
@@ -163,7 +165,7 @@ mujin:
 | GET | `/api-docs/export/yaml` | OpenAPI YAML（支持按分组过滤） |
 | POST | `/api-docs/export/pdf` | PDF 导出（支持分组/标签过滤） |
 | GET | `/api-docs/endpoints` | 端点列表（支持分页/搜索） |
-| GET | `/doc.html` | Swagger UI 自定义页面 |
+| GET | `/doc.html` | 文档入口（重定向到 `/swagger-ui/index.html`） |
 
 ## 8. 测试覆盖
 

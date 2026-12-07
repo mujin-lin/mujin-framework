@@ -38,7 +38,7 @@ import java.util.Set;
  *     <li>{@link CacheManagerEnum#TWO_LEVEL}：注册 {@link TwoLevelCacheManager}（L1）+ customizer（L2）。</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
@@ -130,7 +130,6 @@ public class CacheNamePropertiesScanner extends AbstractCacheNamePropertiesScann
      * @param resource  扫描到的类class文件信息
      * @param cachings  caching 配置实例集合
      * @param l1Caches  按缓存名配置创建的 L1 本地缓存集合
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private void collectCachingConfig(Resource resource, Set<SimpleCacheNameCaching> cachings,
@@ -158,7 +157,6 @@ public class CacheNamePropertiesScanner extends AbstractCacheNamePropertiesScann
      *
      * @param caching caching 配置实例
      * @return BeanDefinition customizer 定义
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private BeanDefinition createCustomizerDefinition(SimpleCacheNameCaching caching) {
@@ -175,12 +173,11 @@ public class CacheNamePropertiesScanner extends AbstractCacheNamePropertiesScann
     /**
      * 构造本地缓存管理器 bean definition（bean 名 simpleCacheManager）
      * <p>
-     * 可选依赖（CaffeineCacheProperties）通过 ObjectProvider 构造参数由容器按类型解析，
+     * 可选依赖（MujinCacheProperties）通过 ObjectProvider 构造参数由容器按类型解析，
      * 无需显式注册（注入不依赖 autowireMode）。
      *
      * @param l1Caches 按缓存名配置创建的 L1 本地缓存
      * @return BeanDefinition manager 定义
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private BeanDefinition createSimpleManagerDefinition(Set<CaffeineCache> l1Caches) {
@@ -194,12 +191,11 @@ public class CacheNamePropertiesScanner extends AbstractCacheNamePropertiesScann
     /**
      * 构造两级缓存管理器 bean definition（bean 名 twoLevelCacheManager）
      * <p>
-     * 可选依赖（RedisCacheManager / CacheEvictionPublisher / CaffeineCacheProperties）
+     * 可选依赖（RedisCacheManager / CacheEvictionPublisher / MujinCacheProperties）
      * 通过 ObjectProvider 构造参数由容器按类型解析，无需显式注册（注入不依赖 autowireMode）。
      *
      * @param l1Caches 按缓存名配置创建的 L1 本地缓存
      * @return BeanDefinition manager 定义
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private BeanDefinition createTwoLevelManagerDefinition(Set<CaffeineCache> l1Caches) {

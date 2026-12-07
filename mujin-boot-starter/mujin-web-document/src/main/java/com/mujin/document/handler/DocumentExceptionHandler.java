@@ -19,7 +19,7 @@ import java.io.IOException;
  * <p>
  * 将各种异常映射为 {@link ResponseResult}，避免 Controller 内重复 try/catch。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Slf4j
@@ -31,7 +31,6 @@ public class DocumentExceptionHandler {
      *
      * @param e 业务异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(BusinessException.class)
@@ -45,7 +44,6 @@ public class DocumentExceptionHandler {
      *
      * @param e 框架异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(FrameworkException.class)
@@ -59,7 +57,6 @@ public class DocumentExceptionHandler {
      *
      * @param e 通用异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(CommonsException.class)
@@ -73,7 +70,6 @@ public class DocumentExceptionHandler {
      *
      * @param e JSON 异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(JsonProcessingException.class)
@@ -88,7 +84,6 @@ public class DocumentExceptionHandler {
      *
      * @param e IO 异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(IOException.class)
@@ -103,7 +98,6 @@ public class DocumentExceptionHandler {
      *
      * @param e 异常
      * @return ResponseResult<Void>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @ExceptionHandler(Exception.class)

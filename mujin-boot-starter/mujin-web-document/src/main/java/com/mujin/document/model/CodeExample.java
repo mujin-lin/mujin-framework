@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 代码示例模型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data

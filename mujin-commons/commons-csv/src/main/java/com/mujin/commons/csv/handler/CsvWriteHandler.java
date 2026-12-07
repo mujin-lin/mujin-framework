@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 /**
  * csv 写出数据接口
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public interface CsvWriteHandler extends CsvHandler {
     /**

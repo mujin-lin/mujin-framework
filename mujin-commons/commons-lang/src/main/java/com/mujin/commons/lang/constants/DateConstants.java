@@ -3,7 +3,7 @@ package com.mujin.commons.lang.constants;
 /**
  * 时间常量
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public final class DateConstants {
     /**

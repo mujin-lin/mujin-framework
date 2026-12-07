@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 注解当前类的属性，用于将当前类转换成 csv 文件格式的 字符串
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

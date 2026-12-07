@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 /**
  * 集合类型、数组类型属性处理
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 //@SuppressWarnings("All")

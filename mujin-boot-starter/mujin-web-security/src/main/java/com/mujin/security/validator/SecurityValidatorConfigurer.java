@@ -3,7 +3,7 @@ package com.mujin.security.validator;
 /**
  * 安全验证的 configurer
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 public interface SecurityValidatorConfigurer {

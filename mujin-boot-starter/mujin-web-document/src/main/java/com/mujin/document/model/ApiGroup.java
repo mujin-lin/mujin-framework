@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * API 分组模型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data

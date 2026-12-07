@@ -10,7 +10,7 @@ import lombok.Data;
  * <p>
  * 通过 {@code logId} 关联 {@link OperationLogEntity}，每条入参 / 出参独立成行。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 @Data

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 /**
  * 其他类型，主要针对对象属性
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public class OtherCsvWrite extends CsvOtherAbstractHandler {

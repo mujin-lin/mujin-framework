@@ -24,7 +24,7 @@ import java.util.concurrent.Callable;
  * </ul>
  * L2 允许为 null（Redis 缓存未就绪时退化为纯本地缓存）。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
@@ -50,7 +50,6 @@ public class TwoLevelCache implements Cache {
      * @param l2Cache   L2 Redis 缓存，可为 null（退化为纯本地缓存）
      * @param publisher 失效消息发布器，可为 null（不广播）
      * @param originId  本节点标识
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public TwoLevelCache(String name, CaffeineCache l1Cache, @Nullable Cache l2Cache,
@@ -66,7 +65,6 @@ public class TwoLevelCache implements Cache {
      * 缓存名
      *
      * @return String 缓存名
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -78,7 +76,6 @@ public class TwoLevelCache implements Cache {
      * 原生缓存对象（返回 L2 Redis 原生缓存，L2 为空时返回 L1 的原生缓存）
      *
      * @return Object 原生缓存
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -91,7 +88,6 @@ public class TwoLevelCache implements Cache {
      *
      * @param key 缓存 key
      * @return ValueWrapper 缓存值包装，未命中返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -120,7 +116,6 @@ public class TwoLevelCache implements Cache {
      * @param <T>         值类型
      * @return T 缓存值
      * @throws RuntimeException 加载器执行异常时包装抛出
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -157,7 +152,6 @@ public class TwoLevelCache implements Cache {
      * @param <T>  值类型
      * @return T 缓存值，未命中返回 null
      * @throws IllegalStateException 实际值与期望类型不匹配时抛出
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -187,7 +181,6 @@ public class TwoLevelCache implements Cache {
      * @param type  期望类型
      * @param <T>   期望类型
      * @return T 强转后的值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Nullable
@@ -208,7 +201,6 @@ public class TwoLevelCache implements Cache {
      *
      * @param key   缓存 key
      * @param value 缓存值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -227,7 +219,6 @@ public class TwoLevelCache implements Cache {
      *
      * @param key   缓存 key
      * @param value 缓存值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private void putQuietly(Object key, Object value) {
@@ -244,7 +235,6 @@ public class TwoLevelCache implements Cache {
      * @param key   缓存 key
      * @param value 缓存值
      * @return ValueWrapper 已存在的旧值包装，写入成功返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -261,7 +251,6 @@ public class TwoLevelCache implements Cache {
      * 双删并广播失效通知
      *
      * @param key 缓存 key
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -278,7 +267,6 @@ public class TwoLevelCache implements Cache {
      *
      * @param key 缓存 key
      * @return boolean 删除前是否存在
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -294,7 +282,6 @@ public class TwoLevelCache implements Cache {
     /**
      * 清空两级缓存并广播全量失效通知
      *
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -310,7 +297,6 @@ public class TwoLevelCache implements Cache {
      * 清空两级缓存并广播全量失效通知，返回清空前是否存在条目
      *
      * @return boolean 清空前是否存在条目
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -327,7 +313,6 @@ public class TwoLevelCache implements Cache {
      * 仅清除本节点 L1 的指定条目（跨节点失效通知的入口，由监听器调用）
      *
      * @param key 缓存 key，为空表示清除全部本地条目
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public void evictLocal(Object key) {
@@ -342,7 +327,6 @@ public class TwoLevelCache implements Cache {
      * 发布失效通知（发布失败不影响本地操作，仅记录告警）
      *
      * @param key 缓存 key，为空表示全量失效
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private void publish(@Nullable Object key) {

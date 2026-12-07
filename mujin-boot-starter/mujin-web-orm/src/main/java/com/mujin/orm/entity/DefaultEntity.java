@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 系统默认的实体， 包含默认的字段<br/>
  * id 、create_by、update_by、create_time、update_time、update_time
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @Data

@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.injector.ISqlInjector;
 import com.mujin.commons.mybatis.interceptor.SelectAsInterceptor;
 import com.mujin.commons.mybatis.injector.SelectAsSqlInjector;
+import com.mujin.orm.constants.OrmConfigurationConstants;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -29,20 +30,19 @@ import org.springframework.context.annotation.Bean;
  *    需将该拦截器手动加入插件链；
  * 4. 容器中不存在其他 ISqlInjector 时才注册注入器，避免静默覆盖用户自定义注入器。
  *
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 @AutoConfiguration
 @AutoConfigureAfter(MybatisPlusAutoConfiguration.class)
 @ConditionalOnClass({SqlSessionFactory.class, BaseMapper.class})
-@ConditionalOnProperty(prefix = "mujin.orm.select-as", name = "enabled", matchIfMissing = true)
+@ConditionalOnProperty(prefix = OrmConfigurationConstants.MJ_ORM_CONFIG_KEY,name ="select-as-enable", matchIfMissing = true)
 public class MybatisSelectAsAutoConfiguration {
 
     /**
      * 注册 SelectAs 系列方法的 sql 注入器，存在用户自定义注入器时退避
      *
      * @return SelectAsSqlInjector
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Bean
@@ -56,7 +56,6 @@ public class MybatisSelectAsAutoConfiguration {
      * 避免拦截器 Bean 注入了却未挂载到任何工厂而静默失效
      *
      * @return SelectAsInterceptor
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Bean

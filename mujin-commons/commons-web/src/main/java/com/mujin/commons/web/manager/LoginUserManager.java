@@ -6,7 +6,7 @@ import com.mujin.commons.web.model.LoginUserModel;
 /**
  * 登录对象的 manager
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 public interface LoginUserManager {
@@ -27,7 +27,7 @@ public interface LoginUserManager {
      * @return LoginUser
      * @date 2026/05/06
      */
-    <T> LoginUserModel getLoginUserByRequest(T request);
+    LoginUserModel getLoginUserByRequest(Object request);
 
     /**
      * 获取缓存中的 LoginUser

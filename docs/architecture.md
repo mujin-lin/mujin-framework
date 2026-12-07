@@ -65,9 +65,9 @@ flowchart LR
     end
 
     subgraph optin[按需启用]
-        O1[mujin-web-document<br/>❌ → mujin.document.enabled=true]
+        O1[mujin-web-document<br/>❌ → mujin.web.config.document.enabled=true]
         O2[mujin-web-logging<br/>❌ → mujin.logging.enabled=true]
-        O3[mujin-web-cache<br/>❌ → mujin.cache.enabled=true]
+        O3[mujin-web-cache<br/>❌ → mujin.web.config.cache.enabled=true]
         O4[mujin-web-orm<br/>❌ → mujin.orm.enabled=true]
         O5[mujin-web-security<br/>❌ → mujin.web.config.request.security.validator-enable=true]
     end
@@ -82,9 +82,9 @@ flowchart LR
 | --- | --- | --- |
 | `mujin-web-boot-starter` | （无开关） | ✅ 启用 |
 | `mujin-web-model` | （无开关） | ✅ 启用 |
-| `mujin-web-document` | `mujin.document.enabled=true` | ❌ 关闭 |
+| `mujin-web-document` | `mujin.web.config.document.enabled=true` | ❌ 关闭 |
 | `mujin-web-logging` | `mujin.logging.enabled=true` | ❌ 关闭 |
-| `mujin-web-cache` | `mujin.cache.enabled=true` | ❌ 关闭 |
+| `mujin-web-cache` | `mujin.web.config.cache.enabled=true` | ❌ 关闭 |
 | `mujin-web-orm` | `mujin.orm.enabled=true` | ❌ 关闭 |
 | `mujin-web-security` | `mujin.web.config.request.security.validator-enable=true` | ❌ 关闭 |
 
@@ -153,7 +153,7 @@ flowchart LR
 **关键点**：
 - `mujin-web-document` **不重新扫描 Controller**——完全复用 springdoc 生成的 `OpenAPI` Bean。
 - springdoc 2.7 默认扫描整个 Spring 应用上下文，第三方包（`com.jjj.xxx`）的 Controller **自动被识别**。
-- 仅当业务方在 `application.yml` 显式配置 `mujin.document.groups[]` 时，框架才注册 `GroupedOpenApi` Bean 进行分组过滤。
+- 仅当业务方在 `application.yml` 显式配置 `mujin.web.config.document.groups[]` 时，框架才注册 `GroupedOpenApi` Bean 进行分组过滤。
 
 ## 5. 操作日志扩展点
 

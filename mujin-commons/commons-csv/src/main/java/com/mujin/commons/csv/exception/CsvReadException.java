@@ -5,7 +5,7 @@ import com.mujin.commons.csv.enums.CsvErrorEnum;
 /**
  * 读取csv 文件成指定类集合时的异常类
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public class CsvReadException extends CsvException {
 

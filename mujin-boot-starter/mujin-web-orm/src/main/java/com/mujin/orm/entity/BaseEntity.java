@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 基础实体类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @Data

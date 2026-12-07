@@ -19,7 +19,7 @@ import static org.mockito.Mockito.verify;
 /**
  * {@link KafkaLogStorage} 发送行为回归测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 @SuppressWarnings("unchecked")

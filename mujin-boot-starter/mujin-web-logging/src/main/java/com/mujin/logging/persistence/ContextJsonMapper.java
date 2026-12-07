@@ -14,7 +14,7 @@ import java.util.Map;
  * 抽取 {@link FileLogStorage} 中的转换逻辑，供 {@code FileLogStorage} 与
  * {@code KafkaLogStorage} 共享，保证两种后端输出结构一致。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public final class ContextJsonMapper {

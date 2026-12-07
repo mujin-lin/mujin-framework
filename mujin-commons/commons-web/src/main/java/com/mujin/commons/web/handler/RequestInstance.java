@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * request 包装类
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Data
 @SuppressWarnings("unused")

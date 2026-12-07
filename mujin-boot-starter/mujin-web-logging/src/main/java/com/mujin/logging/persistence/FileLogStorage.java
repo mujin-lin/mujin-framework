@@ -12,6 +12,7 @@ import com.mujin.commons.lang.JsonUtil;
 import com.mujin.logging.configuration.LoggingProperties;
 import com.mujin.logging.model.OperationLogContext;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
 
 import java.io.File;
 
@@ -27,10 +28,10 @@ import java.io.File;
  * </ul>
  * 该类仅在 {@code mujin.logging.storage-type=FILE} 时由 {@code LoggingAutoConfiguration} 装配。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
-public class FileLogStorage implements LogStorage {
+public class FileLogStorage implements LogStorage, DisposableBean {
 
     /**
      * 单文件最大大小（默认 50MB，由 LoggingProperties.file.maxFileSize 覆盖）
@@ -43,12 +44,30 @@ public class FileLogStorage implements LogStorage {
     private final OutputStreamAppender<ILoggingEvent> appender;
 
     /**
+     * 承载 appender 的日志 logger（appender 绑定一次，无需每次 save 重复操作）
+     */
+    private final Logger operationLogger;
+
+    /**
      * 构造一个基于 Logback RollingFileAppender 的文件存储
      *
      * @param properties 操作日志配置（读取 file.* 子配置）
      */
     public FileLogStorage(LoggingProperties properties) {
         this.appender = buildAppender(properties);
+        // 初始化阶段一次性绑定 appender 并关闭 additivity（原实现每次 save 重复变异全局 Logger）
+        this.operationLogger = (Logger) LoggerFactory.getLogger("OPERATION_LOG");
+        this.operationLogger.addAppender(this.appender);
+        this.operationLogger.setAdditive(false);
+    }
+
+    /**
+     * Bean 销毁时停止 appender，释放文件句柄（原实现缺少 stop 生命周期）
+     */
+    @Override
+    public void destroy() {
+        this.operationLogger.detachAppender(this.appender);
+        this.appender.stop();
     }
 
     /**
@@ -113,13 +132,7 @@ public class FileLogStorage implements LogStorage {
         // 序列化为单行 JSON（复用 ContextJsonMapper，与 KafkaLogStorage 输出结构一致）
         String json = JsonUtil.toJson(ContextJsonMapper.toMap(context));
         // 通过 SLF4J 写入文件 appender，避免直接依赖 appender.doAppend()
-        Logger logger = (Logger) LoggerFactory.getLogger("OPERATION_LOG");
-        if (!logger.isAttached(appender)) {
-            logger.addAppender(appender);
-        }
-        // 关闭 additivity 防止 JSON 行被 root logger 重复输出
-        logger.setAdditive(false);
         // 仅 INFO 级别，使用 JsonEncoder 输出
-        logger.info(json);
+        this.operationLogger.info(json);
     }
 }

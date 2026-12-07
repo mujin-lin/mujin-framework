@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * API 参数模型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data

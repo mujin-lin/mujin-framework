@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * 业务未配置 cachePrefix 时，默认命名空间为 {@code cache:${spring.application.name}:}，
  * 最终物理 key 形如 {@code cache:<appName>:<cacheName>:<key>}。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 public class CacheManagerBuilderCustomizer implements RedisCacheManagerBuilderCustomizer {
@@ -91,7 +91,6 @@ public class CacheManagerBuilderCustomizer implements RedisCacheManagerBuilderCu
      * 默认 {@code cache:<applicationName>:}（无应用名时为 {@code cache:}）
      *
      * @return String 以 {@code :} 结尾的前缀
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private String resolveCachePrefix() {

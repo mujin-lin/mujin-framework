@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 安全验证逻辑注册器
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 @Getter

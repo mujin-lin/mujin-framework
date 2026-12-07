@@ -4,9 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.mujin.cache.message.CacheEvictionMessageListener;
 import com.mujin.cache.message.CacheEvictionPublisher;
-import com.mujin.cache.properties.CaffeineCacheProperties;
+import com.mujin.cache.properties.MujinCacheProperties;
 import lombok.NonNull;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.Cache;
@@ -31,16 +30,16 @@ import java.util.stream.Collectors;
  * L2 未就绪时退化为纯本地缓存。写/删操作通过 {@link CacheEvictionPublisher} 广播跨节点失效通知，
  * 由 {@link CacheEvictionMessageListener} 订阅并清除各节点 L1。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
 public class TwoLevelCacheManager extends AbstractCacheManager implements EnvironmentAware {
 
     /**
-     * 运行时动态创建缓存时使用的默认过期时间（未配置 spring.cache.caffeine.time-to-live 时使用）
+     * 运行时动态创建缓存时使用的默认过期时间（未配置 mujin.web.config.cache.caffeine.time-to-live 时使用）
      */
-    private static final Duration DEFAULT_EXPIRE = Duration.ofSeconds(900L);
+    private static final Duration DEFAULT_EXPIRE = Duration.ofMinutes(3L);
 
     /**
      * 本节点标识，随失效消息发布，便于排查与自身消息过滤
@@ -51,7 +50,6 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      * 获取本节点标识
      *
      * @return String 节点标识
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public String getOriginId() {
@@ -74,9 +72,9 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
     private Environment environment;
 
     /**
-     * Caffeine 本地缓存配置（由容器按类型注入，缺失时使用默认值）
+     * 缓存配置（由容器按类型注入，缺失时使用默认值；取 Caffeine 段）
      */
-    private final CaffeineCacheProperties caffeineCacheProperties;
+    private final MujinCacheProperties cacheProperties;
 
     /**
      * L2 Redis 缓存管理器（由容器按类型注入，缺失时退化为纯本地缓存）
@@ -100,19 +98,18 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      * @param allowRuntimeCacheCreation       是否允许运行时创建未预置的缓存
      * @param redisCacheManagerProvider       L2 Redis 缓存管理器提供者
      * @param cacheEvictionPublisherProvider  失效消息发布器提供者
-     * @param caffeineCachePropertiesProvider Caffeine 配置提供者
-     * @author chenglin.wu
+     * @param cachePropertiesProvider         缓存配置提供者
      * @date 2026-12-01
      */
     public TwoLevelCacheManager(Set<CaffeineCache> l1Caches, boolean allowRuntimeCacheCreation,
                                 ObjectProvider<RedisCacheManager> redisCacheManagerProvider,
                                 ObjectProvider<CacheEvictionPublisher> cacheEvictionPublisherProvider,
-                                ObjectProvider<CaffeineCacheProperties> caffeineCachePropertiesProvider) {
+                                ObjectProvider<MujinCacheProperties> cachePropertiesProvider) {
         this.l1Caches = l1Caches;
         this.allowRuntimeCacheCreation = allowRuntimeCacheCreation;
         this.redisCacheManager = redisCacheManagerProvider.getIfAvailable();
         this.cacheEvictionPublisher = cacheEvictionPublisherProvider.getIfAvailable();
-        this.caffeineCacheProperties = caffeineCachePropertiesProvider.getIfAvailable();
+        this.cacheProperties = cachePropertiesProvider.getIfAvailable();
     }
 
     @Override
@@ -124,7 +121,6 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      * 加载预置的两级缓存
      *
      * @return Collection&lt;? extends Cache&gt; 缓存集合
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -141,7 +137,6 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      *
      * @param name 缓存名
      * @return Cache 缓存
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -152,13 +147,12 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
         if (!this.allowRuntimeCacheCreation) {
             return super.getMissingCache(name);
         }
-        Duration expire = Objects.requireNonNullElse(
-                Objects.isNull(this.caffeineCacheProperties) ? null : this.caffeineCacheProperties.getTimeToLive(),
-                DEFAULT_EXPIRE);
+        Duration expire = Objects.nonNull(this.cacheProperties)
+                ? this.cacheProperties.resolveCaffeineTimeToLive() : DEFAULT_EXPIRE;
         CaffeineCache l1 = new PrefixedCaffeineCache(name,
                 Caffeine.newBuilder().expireAfterWrite(expire).<Object, Object>build(),
                 this.resolveKeyPrefix(),
-                PrefixedCaffeineCache.resolveAllowNullValues(this.caffeineCacheProperties));
+                PrefixedCaffeineCache.resolveAllowNullValues(this.cacheProperties));
         return this.createTwoLevelCache(l1);
     }
 
@@ -167,7 +161,6 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      *
      * @param cacheName 缓存名
      * @param key       缓存 key（字符串形式），为空表示清除全部本地条目
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public void evictLocal(String cacheName, String key) {
@@ -182,7 +175,6 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      *
      * @param l1Cache L1 本地缓存
      * @return Cache 两级缓存
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private Cache createTwoLevelCache(CaffeineCache l1Cache) {
@@ -203,23 +195,21 @@ public class TwoLevelCacheManager extends AbstractCacheManager implements Enviro
      *
      * @param cache 预置缓存（按缓存名单独配置了过期时间）
      * @return CaffeineCache 带前缀的缓存
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private CaffeineCache wrapWithPrefix(CaffeineCache cache) {
         return new PrefixedCaffeineCache(cache.getName(), cache.getNativeCache(),
-                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.caffeineCacheProperties));
+                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.cacheProperties));
     }
 
     /**
      * 解析命名空间基础前缀（配置优先，默认 cache:${spring.application.name}:）
      *
      * @return String 以 {@code :} 结尾的前缀
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private String resolveKeyPrefix() {
-        String configured = Objects.isNull(this.caffeineCacheProperties) ? null : this.caffeineCacheProperties.getKeyPrefix();
+        String configured = Objects.isNull(this.cacheProperties) ? null : this.cacheProperties.resolveCaffeineKeyPrefix();
         String applicationName = Objects.isNull(this.environment) ? "" : this.environment.getProperty("spring.application.name", "");
         return PrefixedCaffeineCache.resolveBasePrefix(configured, applicationName);
     }

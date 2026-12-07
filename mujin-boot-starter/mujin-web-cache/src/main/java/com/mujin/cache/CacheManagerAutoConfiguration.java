@@ -7,7 +7,9 @@ import com.mujin.cache.message.CacheEvictionMessage;
 import com.mujin.cache.message.CacheEvictionMessageListener;
 import com.mujin.cache.message.CacheEvictionPublisher;
 import com.mujin.cache.message.RedisCacheEvictionPublisher;
-import com.mujin.cache.properties.CaffeineCacheProperties;
+import com.mujin.cache.properties.MujinCacheProperties;
+import com.mujin.cache.properties.SpringCacheProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
@@ -33,42 +35,30 @@ import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
-import java.time.Duration;
 import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * redis 的缓存管理器自动配置类<br/>
  * 如果后面跨包引用，可以将此类加入到 spring.factories 文件中
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 @AutoConfiguration
 @AutoConfigureAfter({RedisAutoConfiguration.class, RedisReactiveAutoConfiguration.class})
-@ConditionalOnProperty(prefix = "mujin.cache", name = "enabled", matchIfMissing = false)
-@EnableConfigurationProperties(CaffeineCacheProperties.class)
+@ConditionalOnProperty(prefix = "mujin.web.config.cache", name = "enabled", matchIfMissing = false)
+@EnableConfigurationProperties({MujinCacheProperties.class, SpringCacheProperties.class})
+@RequiredArgsConstructor
 public class CacheManagerAutoConfiguration {
 
-    @Value("${spring.cache.cache-names:}")
-    private List<String> cacheNames;
+    /**
+     * 合并后的缓存配置（mujin.web.config.cache.* 显式配置优先，spring.cache.* 兼容层兜底）
+     */
+    private final MujinCacheProperties cacheProperties;
 
-    @Value("${spring.cache.redis.enable-statistics:false}")
-    private boolean enableStatistics;
-
-    @Value("${spring.cache.redis.time-to-live:}")
-    private Duration timeToLive;
-
-    @Value("${spring.cache.redis.key-prefix:}")
-    private String keyPrefix;
-
-    @Value("${spring.cache.redis.cache-null-values:true}")
-    private boolean cacheNullValues;
-
-    @Value("${spring.cache.redis.use-key-prefix:true}")
-    private boolean useKeyPrefix;
-
+    /**
+     * 应用名（Spring Boot 标准属性），用于生成默认缓存 key 前缀
+     */
     @Value("${spring.application.name:}")
     private String applicationName;
 
@@ -77,7 +67,6 @@ public class CacheManagerAutoConfiguration {
      *
      * @param customizers 用户其他配置信息
      * @return CacheManagerCustomizers
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     @Bean
@@ -93,7 +82,6 @@ public class CacheManagerAutoConfiguration {
      * @param redisCacheManagerBuilderCustomizers 用户自定义 cacheName的配置信息
      * @param redisConnectionFactory              redis连接工厂
      * @return RedisCacheManager
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     @Primary
@@ -107,10 +95,10 @@ public class CacheManagerAutoConfiguration {
         RedisCacheManager.RedisCacheManagerBuilder builder = RedisCacheManager.builder(redisConnectionFactory)
                 .cacheDefaults(
                         determineConfiguration(redisCacheConfiguration));
-        if (CollectionUtil.isNotEmpty(this.cacheNames)) {
-            builder.initialCacheNames(new LinkedHashSet<>(cacheNames));
+        if (CollectionUtil.isNotEmpty(this.cacheProperties.getCacheNames())) {
+            builder.initialCacheNames(new LinkedHashSet<>(this.cacheProperties.getCacheNames()));
         }
-        if (this.enableStatistics) {
+        if (this.cacheProperties.resolveRedisEnableStatistics()) {
             builder.enableStatistics();
         }
         redisCacheManagerBuilderCustomizers.orderedStream().forEach((customizer) -> customizer.customize(builder));
@@ -122,7 +110,6 @@ public class CacheManagerAutoConfiguration {
      *
      * @param connectionFactory redis 连接工厂
      * @return CacheEvictionPublisher
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Bean
@@ -139,7 +126,6 @@ public class CacheManagerAutoConfiguration {
      * @param connectionFactory redis 连接工厂
      * @param managerProvider   两级缓存管理器（未启用两级缓存时为空，监听器自动降级为空操作）
      * @return RedisMessageListenerContainer
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Bean
@@ -160,7 +146,6 @@ public class CacheManagerAutoConfiguration {
      *
      * @param redisCacheConfiguration 缓存名和当前缓存名对应的配置信息
      * @return RedisCacheConfiguration
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     private RedisCacheConfiguration determineConfiguration(
@@ -172,7 +157,6 @@ public class CacheManagerAutoConfiguration {
      * redisCacheManager 创建
      *
      * @return RedisCacheConfiguration
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     private RedisCacheConfiguration createConfiguration() {
@@ -180,16 +164,15 @@ public class CacheManagerAutoConfiguration {
                 .defaultCacheConfig();
         config = config.serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()));
         // 设置默认过期时间
-        Duration defaultTtl = Objects.isNull(this.timeToLive) ? Duration.ofMinutes(3L) : this.timeToLive;
-        config = config.entryTtl(defaultTtl);
+        config = config.entryTtl(this.cacheProperties.resolveRedisTimeToLive());
         // 设置默认缓存前缀
         String applicationName = StrUtil.isBlank(this.applicationName) ? StrUtil.EMPTY : this.applicationName + ":";
-        String cachePrefix = StrUtil.blankToDefault(this.keyPrefix, "cache:" + applicationName);
+        String cachePrefix = StrUtil.blankToDefault(this.cacheProperties.resolveRedisKeyPrefix(), "cache:" + applicationName);
         config = config.computePrefixWith(name -> cachePrefix + name + ":");
-        if (!this.cacheNullValues) {
+        if (!this.cacheProperties.resolveRedisCacheNullValues()) {
             config = config.disableCachingNullValues();
         }
-        if (!this.useKeyPrefix) {
+        if (!this.cacheProperties.resolveRedisUseKeyPrefix()) {
             config = config.disableKeyPrefix();
         }
         return config;
@@ -197,11 +180,12 @@ public class CacheManagerAutoConfiguration {
 
     /**
      * RedisCacheManager 创建条件（任一满足即可）：
-     * {@code spring.cache.type=REDIS}，或容器中存在两级缓存启用标记
+     * {@code mujin.web.config.cache.type=REDIS} 或旧前缀 {@code spring.cache.type=REDIS}，
+     * 或容器中存在两级缓存启用标记
      * （{@code @EnableCacheCustomizer(cacheType = TWO_LEVEL)} 自动注册），
      * 保证两级缓存无需额外配置即可获得 L2。
      *
-     * @author chenglin.wu
+     * @author mujin
      * @date 2026-12-01
      */
     static class RedisCacheManagerEnabledCondition extends AnyNestedCondition {
@@ -211,14 +195,21 @@ public class CacheManagerAutoConfiguration {
         }
 
         /**
-         * 条件一：spring.cache.type=REDIS
+         * 条件一：mujin.web.config.cache.type=REDIS
          */
-        @ConditionalOnProperty(value = "spring.cache.type", havingValue = "REDIS")
+        @ConditionalOnProperty(value = "mujin.web.config.cache.type", havingValue = "REDIS")
         static class OnRedisCacheType {
         }
 
         /**
-         * 条件二：两级缓存启用标记存在
+         * 条件二：spring.cache.type=REDIS（旧前缀兼容）
+         */
+        @ConditionalOnProperty(value = "spring.cache.type", havingValue = "REDIS")
+        static class OnLegacyRedisCacheType {
+        }
+
+        /**
+         * 条件三：两级缓存启用标记存在
          */
         @ConditionalOnBean(name = "twoLevelCacheEnabledMarker")
         static class OnTwoLevelEnabled {

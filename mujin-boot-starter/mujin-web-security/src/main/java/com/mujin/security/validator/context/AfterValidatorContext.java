@@ -3,7 +3,7 @@ package com.mujin.security.validator.context;
 /**
  * 接口处理完成后的上下文
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/13
  */
 public interface AfterValidatorContext extends ValidatorContext {
@@ -13,5 +13,5 @@ public interface AfterValidatorContext extends ValidatorContext {
      * @return Exception
      * @date 2025/12/13
      */
-    Exception getException();
+    Exception exception();
 }

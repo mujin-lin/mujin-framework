@@ -17,7 +17,7 @@ import java.util.Set;
 /**
  * validator 校验框架工具用于上传文件时判断必填项
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 public final class ValidatorUtils {
@@ -51,7 +51,8 @@ public final class ValidatorUtils {
     public static <T> void validateFast(T domain, Class<?>... groups) throws Exception {
         Set<ConstraintViolation<T>> validateResult = VALIDATOR_FAST.validate(domain, groups);
         if (!validateResult.isEmpty()) {
-            throw new BusinessException(validateResult.iterator().next().getMessage());
+
+            throw BusinessException.of(validateResult.iterator().next().getMessage());
         }
     }
 
@@ -66,7 +67,7 @@ public final class ValidatorUtils {
         for (T domain : domains) {
             Set<ConstraintViolation<T>> validateResult = VALIDATOR_FAST.validate(domain, groups);
             if (!validateResult.isEmpty()) {
-                throw new BusinessException(DataError.DATA_CHECK, validateResult.iterator().next().getMessage());
+                throw BusinessException.of(DataError.DATA_CHECK, validateResult.iterator().next().getMessage());
             }
         }
 
@@ -88,7 +89,7 @@ public final class ValidatorUtils {
                 ConstraintViolation<T> cv = it.next();
                 stringBuilder.append(cv.getMessage());
             }
-            throw new BusinessException(DataError.DATA_CHECK, stringBuilder.toString());
+            throw BusinessException.of(DataError.DATA_CHECK, stringBuilder.toString());
         }
         return validateResult;
     }

@@ -11,7 +11,7 @@ import java.lang.annotation.*;
 /**
  * 是否需要开启当前框架的自动注入
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 @Target({ElementType.TYPE})

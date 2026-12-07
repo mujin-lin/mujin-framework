@@ -22,7 +22,7 @@ import java.util.Map;
  * </ul>
  * 其余已知缓存管理器 bean 的 primary 标记将被清除，保证容器内只有一个 primary 缓存管理器。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
@@ -49,7 +49,6 @@ public class CacheManagerPrimaryAdjuster implements BeanFactoryPostProcessor {
      * 构造 primary 调整器
      *
      * @param cacheType 注解声明的缓存管理器类型
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public CacheManagerPrimaryAdjuster(CacheManagerEnum cacheType) {
@@ -60,7 +59,6 @@ public class CacheManagerPrimaryAdjuster implements BeanFactoryPostProcessor {
      * 调整缓存管理器 bean 的 primary 标记
      *
      * @param beanFactory bean 工厂
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override

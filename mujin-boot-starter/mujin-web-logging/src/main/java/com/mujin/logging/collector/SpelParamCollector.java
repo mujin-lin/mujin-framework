@@ -14,6 +14,7 @@ import org.springframework.expression.Expression;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
 
 import java.lang.reflect.Method;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * SpEL 参数采集器：解析 {@code @OperationLog.bizId()} 与 {@code @OperationLog.operator()}
@@ -22,7 +23,7 @@ import java.lang.reflect.Method;
  * 非 {@code #} 开头的字符串会被 SpEL 当字面量解析（如 {@code "foo"} → {@code "foo"}），
  * 业务可直接写常量 ID（如 {@code "system"}）而无需用 {@code #{'system'}} 包裹。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public class SpelParamCollector implements OperationLogCollector {
@@ -33,6 +34,12 @@ public class SpelParamCollector implements OperationLogCollector {
      * SpEL 表达式解析器（线程安全，可作为单例）
      */
     private final SpelExpressionParser parser = new SpelExpressionParser();
+
+    /**
+     * 编译结果缓存（key 为表达式字符串；注解表达式为运行期常量，数量有限有界，
+     * 避免每次请求重复解析编译）
+     */
+    private final ConcurrentHashMap<String, Expression> expressionCache = new ConcurrentHashMap<>();
 
     /**
      * 参数名解析器（需编译期保留 -parameters 才能拿到真实参数名）
@@ -80,7 +87,7 @@ public class SpelParamCollector implements OperationLogCollector {
                 target, method, args, parameterNameDiscoverer);
 
         try {
-            Expression exp = parser.parseExpression(expression);
+            Expression exp = this.expressionCache.computeIfAbsent(expression, this.parser::parseExpression);
             Object value = exp.getValue(evalContext);
             return value == null ? "" : value.toString();
         } catch (EvaluationException e) {

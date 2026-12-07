@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * 操作日志配置（prefix=mujin.logging）
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Data

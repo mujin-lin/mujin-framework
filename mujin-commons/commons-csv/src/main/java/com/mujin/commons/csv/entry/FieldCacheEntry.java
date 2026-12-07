@@ -20,7 +20,7 @@ import java.util.TimeZone;
 /**
  * csv处理缓存信息，对应目标类的每一个属性
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Data
 public class FieldCacheEntry {

@@ -14,7 +14,7 @@ import java.util.Objects;
 /**
  * 响应式请求对象获取heander数据
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 @SuppressWarnings("all")

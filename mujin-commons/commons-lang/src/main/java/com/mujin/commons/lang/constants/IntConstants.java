@@ -3,7 +3,7 @@ package com.mujin.commons.lang.constants;
 /**
  * int常用常量
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @SuppressWarnings("unused")

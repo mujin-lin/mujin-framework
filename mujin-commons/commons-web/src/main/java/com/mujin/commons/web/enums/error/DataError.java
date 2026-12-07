@@ -5,7 +5,7 @@ import com.mujin.commons.lang.code.DataCheckErrorCode;
 /**
  * 数据异常
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 public enum DataError implements DataCheckErrorCode {

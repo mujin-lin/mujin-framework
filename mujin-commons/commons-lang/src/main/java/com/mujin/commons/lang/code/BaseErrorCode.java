@@ -3,7 +3,7 @@ package com.mujin.commons.lang.code;
 /**
  * 服务器异常
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 public enum BaseErrorCode implements ErrorCodeDefinition {

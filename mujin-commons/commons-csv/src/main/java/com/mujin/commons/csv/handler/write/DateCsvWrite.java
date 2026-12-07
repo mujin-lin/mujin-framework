@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 /**
  * 仅支持 LocalDateTime、LocalDate、Date类型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public class DateCsvWrite extends CsvDateAbstractHandler {

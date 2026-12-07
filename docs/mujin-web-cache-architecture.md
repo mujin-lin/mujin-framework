@@ -70,20 +70,28 @@ public class Application { }
 
 ```yaml
 mujin:
-  cache:
-    enabled: true                                # 必填，模块总开关
-
-spring:
-  cache:
-    type: REDIS                                  # SIMPLE / REDIS / MIX
-    cache-names: userCache, orderCache           # 预声明的缓存名
-    redis:
-      time-to-live: 10m                          # 默认 TTL（Duration 格式）
-      key-prefix: "demo:"                        # 缓存 key 前缀
-      use-key-prefix: true
-      cache-null-values: false                   # 是否缓存 null
-      enable-statistics: false                   # 是否开启统计
+  web:
+    config:
+      cache:
+        enabled: true                                # 必填，模块总开关（旧开关 mujin.cache.enabled 已废弃，不再兼容）
+        type: REDIS                                  # SIMPLE / REDIS / MIX / TWO_LEVEL
+        cache-names: userCache, orderCache           # 预声明的缓存名
+        caffeine:
+          time-to-live: 15m                          # 本地缓存默认 TTL（未配置 900s）
+          key-prefix: "demo:"                        # 缓存 key 前缀
+          cache-null-values: false                   # 是否缓存 null
+        redis:
+          time-to-live: 10m                          # 默认 TTL（Duration 格式）
+          key-prefix: "demo:"                        # 缓存 key 前缀
+          use-key-prefix: true
+          cache-null-values: false                   # 是否缓存 null
+          enable-statistics: false                   # 是否开启统计
 ```
+
+> **旧配置兼容**：`spring.cache.type` / `spring.cache.cache-names` / `spring.cache.caffeine.*` /
+> `spring.cache.redis.*` 仍可通过兼容层生效（新前缀显式配置优先）；旧配置项已在 IDE 中标记
+> 建议迁移，未来版本将移除兼容层。**装配开关不兼容**：`mujin.cache.enabled` 必须迁移为
+> `mujin.web.config.cache.enabled`。
 
 ---
 
@@ -128,7 +136,7 @@ public class UserCacheConfig implements SimpleCacheNameCaching {
 框架会在启动时通过统一的 `CacheNamePropertiesScanner` 扫描 `basePackages` 下所有实现类，
 按 `cacheType` 单次扫描注册对应的产物：`CacheManagerBuilderCustomizer`（REDIS / TWO_LEVEL 的
 L2 按缓存名配置）、`SimpleLocalCacheManager`（SIMPLE）、`TwoLevelCacheManager`（TWO_LEVEL 的 L1）。
-缓存管理器的可选依赖（RedisCacheManager / CacheEvictionPublisher / CaffeineCacheProperties）
+缓存管理器的可选依赖（RedisCacheManager / CacheEvictionPublisher / MujinCacheProperties）
 通过 `ObjectProvider` 构造参数由容器按类型注入。
 
 > **basePackages 默认值**：未指定时仅扫描**启动类所在包**；若缓存配置类位于其他模块/包
@@ -166,10 +174,10 @@ L2 按缓存名配置）、`SimpleLocalCacheManager`（SIMPLE）、`TwoLevelCach
 
 所有模式的物理缓存 key 命名空间统一为 `cache:${spring.application.name}:<cacheName>:<key>`：
 
-- **Redis**：`spring.cache.redis.key-prefix`（默认 `cache:<appName>:`）+ `computePrefixWith` 拼接；注解式路径未配置 `cachePrefix` 时同样默认 `cache:<appName>:`
+- **Redis**：`mujin.web.config.cache.redis.key-prefix`（默认 `cache:<appName>:`）+ `computePrefixWith` 拼接；注解式路径未配置 `cachePrefix` 时同样默认 `cache:<appName>:`
 - **Caffeine 本地 / TWO_LEVEL 的 L1**：`PrefixedCaffeineCache` 按相同规则拼接物理 key，
-  前缀可通过 `spring.cache.caffeine.key-prefix` 覆盖；默认过期时间通过
-  `spring.cache.caffeine.time-to-live` 配置（未配置 900 秒，仅作用于运行时动态创建的缓存；
+  前缀可通过 `mujin.web.config.cache.caffeine.key-prefix` 覆盖；默认过期时间通过
+  `mujin.web.config.cache.caffeine.time-to-live` 配置（未配置 900 秒，仅作用于运行时动态创建的缓存；
   按缓存名单独配置的 TTL 优先）
 - **业务侧无感知**：`@Cacheable(cacheNames = "xxx")` / `@CacheEvict(cacheNames = "xxx")`
   自动读写并删除 `cache:<appName>:xxx` 缓存空间，无需书写任何前缀
@@ -183,8 +191,10 @@ primary 管理器规则（`@EnableCacheCustomizer(cacheType = ...)` 自动调整
 | 其他 | 维持默认（Redis 侧 primary） |
 
 TWO_LEVEL 模式启用说明：`@EnableCacheCustomizer(cacheType = TWO_LEVEL)` 会自动注册启用标记，
-`RedisCacheManager`（L2）通过标记 Bean + OR 条件自动创建，**无需**将 `spring.cache.type` 显式配置为 `REDIS`；
-业务侧仍需保证 `mujin.cache.enabled=true` 且引入 `spring-boot-starter-data-redis` 依赖。
+`RedisCacheManager`（L2）通过标记 Bean + OR 条件自动创建，**无需**将 `mujin.web.config.cache.type`
+（兼容旧前缀 `spring.cache.type`）显式配置为 `REDIS`；
+业务侧仍需保证 `mujin.web.config.cache.enabled=true`（旧开关 `mujin.cache.enabled` 已废弃，不再兼容）
+且引入 `spring-boot-starter-data-redis` 依赖。
 L1 缓存按 `SimpleCacheNameCaching` 声明的 TTL 过期，L2 缓存按 Redis 侧 TTL 过期。
 
 ---
@@ -250,17 +260,23 @@ public RedisCacheManager redisCacheManager() {
 
 ```java
 @Autowired
-private LoginUserManager<LoginUserModel> loginUserManager;
+private LoginUserManager loginUserManager;
 
-public void login(HttpServletRequest req) {
+public void login() {
     LoginUserModel user = new LoginUserModel(...);
-    loginUserManager.setUser(req, user);
+    loginUserManager.setLoginUser(user);
 }
 
-public LoginUserModel currentUser(HttpServletRequest req) {
-    return loginUserManager.getUser(req);
+public LoginUserModel currentLoginUser() {
+    return LoginUserContextHolder.getLoginUser();
 }
 ```
+
+### 8.1 redis 往返优化说明
+
+- **续期（refreshLoginTime）**：仅当剩余 TTL 低于 5 分钟下限阈值时才续期（3 个键），避免每请求 3 次 expire 写放大；普通请求每 token 仅 1 次 TTL 查询
+- **批量删除（deleteLoginUserById）**：`MGET` 一次取回全部登录对象 + 批量 `DEL`（原逐条 get+delete 约 5N 次往返）
+- **单点登录（setLoginUser）**：旧登录对象的 cacheId/token 已知时直接按对象删除，省一次 token → cacheId 查询
 
 ---
 
@@ -305,8 +321,9 @@ public class MySerializerConfig implements SimpleCacheNameCaching {
 `allowRuntimeCreation=false` 时会抛 `IllegalArgumentException`。
 
 **Q3：如何切换 SIMPLE / REDIS / MIX？**  
-修改 `spring.cache.type` 配置；`@EnableCacheCustomizer.cacheType` 仅作为默认值，实际以 `spring.cache.type` 为准。
-例外：`TWO_LEVEL` 模式无需配置 `spring.cache.type=REDIS`，启用标记存在时 RedisCacheManager 自动创建。
+修改 `mujin.web.config.cache.type` 配置（兼容旧前缀 `spring.cache.type`，新前缀显式配置优先）；
+`@EnableCacheCustomizer.cacheType` 仅作为默认值，实际以配置的 `type` 为准。
+例外：`TWO_LEVEL` 模式无需配置 `mujin.web.config.cache.type=REDIS`，启用标记存在时 RedisCacheManager 自动创建。
 
 **Q4：自定义 cacheName 的优先级？**  
 业务 `@Bean` > 框架 `SimpleCacheNameCaching` 实现类 > Spring Boot 默认配置。

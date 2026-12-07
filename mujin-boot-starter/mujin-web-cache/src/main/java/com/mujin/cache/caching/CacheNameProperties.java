@@ -8,7 +8,7 @@ import java.time.Duration;
 /**
  * 缓存名配置的接口
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 @Data

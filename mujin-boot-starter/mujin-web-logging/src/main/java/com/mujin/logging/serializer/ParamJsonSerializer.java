@@ -38,7 +38,7 @@ import java.util.List;
  * 该类仅服务于操作日志的入参/出参序列化，复用 {@link JsonUtil#jsonMapper()} 的全局配置，
  * 避免重复构造 {@link ObjectMapper} 带来的性能损耗。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public final class ParamJsonSerializer {
@@ -47,6 +47,16 @@ public final class ParamJsonSerializer {
      * 日志专用的 ObjectMapper（单例）
      */
     private static final ObjectMapper MAPPER = initMapper();
+
+    /**
+     * 单个参数值的 JSON 长度上限（字符数），超出截断并追加标记，防止大对象撑爆存储
+     */
+    public static final int MAX_JSON_LENGTH = 8192;
+
+    /**
+     * 截断追加的标记后缀
+     */
+    private static final String TRUNCATED_SUFFIX = "...(truncated)";
 
     private ParamJsonSerializer() {
     }
@@ -86,7 +96,8 @@ public final class ParamJsonSerializer {
     }
 
     /**
-     * 将对象序列化为 JSON 字符串，自带 {@link LogMask} 脱敏与 {@link LogIgnore} 忽略处理
+     * 将对象序列化为 JSON 字符串，自带 {@link LogMask} 脱敏与 {@link LogIgnore} 忽略处理，
+     * 结果超过 {@link #MAX_JSON_LENGTH} 时截断
      *
      * @param obj 待序列化对象
      * @return String JSON 字符串；入参为 {@code null} 时返回 {@code null}；
@@ -97,17 +108,47 @@ public final class ParamJsonSerializer {
             return null;
         }
         try {
-            return MAPPER.writeValueAsString(obj);
+            return truncate(MAPPER.writeValueAsString(obj));
         } catch (Exception e) {
             // 序列化失败不应影响主流程，降级为 toString
-            return obj.toString();
+            return truncate(obj.toString());
         }
+    }
+
+    /**
+     * 将参数值解析为字符串：已是 String 的直接返回（幂等），原始对象走脱敏序列化。
+     * 供持久化阶段（异步线程内）将采集阶段暂存的原始引用转为字符串，把序列化开销移出请求线程
+     *
+     * @param value 采集阶段暂存的参数值（String 或原始对象）
+     * @return String 序列化结果；null 返回 null
+     */
+    public static String resolveValue(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof String str) {
+            return str;
+        }
+        return toJson(value);
+    }
+
+    /**
+     * 超长截断
+     *
+     * @param json 原始字符串
+     * @return String 截断后的字符串（未超长原样返回）
+     */
+    private static String truncate(String json) {
+        if (json == null || json.length() <= MAX_JSON_LENGTH) {
+            return json;
+        }
+        return json.substring(0, MAX_JSON_LENGTH) + TRUNCATED_SUFFIX;
     }
 
     /**
      * 自定义 Bean 序列化修饰器，识别 {@link LogIgnore} 与 {@link LogMask} 注解
      *
-     * @author chenglin.wu
+     * @author mujin
      * @date 2026/08/09
      */
     private static class LoggingBeanSerializerModifier extends BeanSerializerModifier {
@@ -136,7 +177,7 @@ public final class ParamJsonSerializer {
     /**
      * 脱敏序列化器：把字符串值按指定策略替换为星号
      *
-     * @author chenglin.wu
+     * @author mujin
      * @date 2026/08/09
      */
     private static class LogMaskSerializer extends JsonSerializer<Object> {

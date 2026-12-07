@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * validator 的链
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/12
  */
 public class SecurityValidatorChain implements SecurityValidator {
@@ -33,6 +33,10 @@ public class SecurityValidatorChain implements SecurityValidator {
     public void validateBefore(PreHandleValidatorContext context) {
         if (hasValidator) {
             this.validator.validateBefore(context);
+        }
+        // 任一校验器标记拒绝后短路传播，后续校验器不再执行
+        if (Objects.nonNull(context) && context.isRejected()) {
+            return;
         }
         if (Objects.nonNull(this.nextValidatorChain)) {
             this.nextValidatorChain.validateBefore(context);

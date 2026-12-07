@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mujin.commons.mybatis.SelectASConstants;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.exceptions.TooManyResultsException;
@@ -14,7 +15,7 @@ import java.util.List;
  * 查询表映射成指定 class 对象的 mapper
  * <p>
  * 仅注入一条查询语句 {@link #selectListAs(Class, Wrapper, IPage)}，
- * {@link #selectOneAs(Class, Wrapper, boolean)} 与 {@link #selectPageAs(IPage, Class, Wrapper)}
+ * {@link #selectOneAs(Class, Wrapper, boolean)} 与 {@link #selectPageAs(Class, IPage, Wrapper)}
  * 均为 default 方法，最终数据查询统一走 selectListAs，与 MyBatis-Plus 3.5.x
  * {@code BaseMapper.selectOne} 基于 default 方法实现的模式一致。
  * <p>
@@ -22,7 +23,7 @@ import java.util.List;
  * 列以实体属性别名输出，DTO 属性名与实体属性名一致时自动映射。
  *
  * @param <T> 实体类型
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 public interface SelectAsMapper<T> extends BaseMapper<T> {
@@ -39,7 +40,6 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param <DTO>        结果映射类型
      * @param <P>          分页对象类型
      * @return List&lt;DTO&gt; 结果集合
-     * @author wuchenglin
      * @date 2026-11-30
      */
     <DTO, P extends IPage<DTO>> List<DTO> selectListAs(@Param(SelectASConstants.CLAZZ) Class<DTO> clazz,
@@ -53,7 +53,6 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param queryWrapper 条件构造器（标准 Wrapper，可以为 null）
      * @param <DTO>        结果映射类型
      * @return List&lt;DTO&gt; 结果集合
-     * @author wuchenglin
      * @date 2026-11-30
      */
     default <DTO> List<DTO> selectListAs(Class<DTO> clazz, Wrapper<T> queryWrapper) {
@@ -66,7 +65,6 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param clazz 结果映射类型
      * @param <DTO> 结果映射类型
      * @return List&lt;DTO&gt; 全部记录集合
-     * @author wuchenglin
      * @date 2026-11-30
      */
     default <DTO> List<DTO> selectListAs(Class<DTO> clazz) {
@@ -82,7 +80,6 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param queryWrapper 条件构造器（标准 Wrapper，可以为 null）
      * @param <DTO>        结果映射类型
      * @return DTO 查询结果，无记录时返回 null
-     * @author wuchenglin
      * @date 2026-11-30
      */
     default <DTO> DTO selectOneAs(Class<DTO> clazz, Wrapper<T> queryWrapper) {
@@ -100,7 +97,6 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param throwEx      有多个 result 是否抛出异常
      * @param <DTO>        结果映射类型
      * @return DTO 查询结果，无记录时返回 null
-     * @author wuchenglin
      * @date 2026-11-30
      */
     default <DTO> DTO selectOneAs(Class<DTO> clazz, Wrapper<T> queryWrapper, boolean throwEx) {
@@ -123,10 +119,9 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param <DTO> 分页返回对象类型
      * @param <P>   分页对象类型
      * @return P 分页对象（records 已填充）
-     * @author wuchenglin
      * @date 2026-11-30
      */
-    default <DTO, P extends IPage<DTO>> P selectPageAs(P page, Class<DTO> clazz) {
+    default <DTO, P extends IPage<DTO>> P selectPageAs(Class<DTO> clazz, P page) {
         page.setRecords(selectListAs(clazz, null, page));
         return page;
     }
@@ -140,10 +135,9 @@ public interface SelectAsMapper<T> extends BaseMapper<T> {
      * @param <DTO>        分页返回对象类型
      * @param <P>          分页对象类型
      * @return P 分页对象（records 已填充）
-     * @author wuchenglin
      * @date 2026-11-30
      */
-    default <DTO, P extends IPage<DTO>> P selectPageAs(P page, Class<DTO> clazz, Wrapper<T> queryWrapper) {
+    default <DTO, P extends IPage<DTO>> P selectPageAs(Class<DTO> clazz, P page, Wrapper<T> queryWrapper) {
         page.setRecords(selectListAs(clazz, queryWrapper, page));
         return page;
     }

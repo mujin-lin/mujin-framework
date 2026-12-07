@@ -7,8 +7,11 @@ import java.lang.annotation.*;
 
 /**
  * 访问限制注解
+ * <p>
+ * 仅作为<b>标记</b>，当前仓库内无任何切面/拦截器实现限流逻辑；
+ * 业务方可通过实现 {@code SecurityValidator}（mujin-web-security）读取该注解完成限流
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 @Target({ElementType.METHOD})

@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 分页扩展查询字段
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @SuppressWarnings("unused")

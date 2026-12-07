@@ -3,7 +3,7 @@ package com.mujin.logging.annotations;
 /**
  * 敏感字段脱敏策略
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public enum MaskType {

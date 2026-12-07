@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 /**
  * boolean写出获取对应的配置
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Data
 @NoArgsConstructor

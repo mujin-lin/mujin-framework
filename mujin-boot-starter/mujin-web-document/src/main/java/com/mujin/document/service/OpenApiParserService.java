@@ -30,7 +30,7 @@ import java.util.Map;
  * <p>springdoc 2.7 中 {@link GroupedOpenApi} 不再暴露 {@code getOpenApi()}
  * 方法，因此解析操作统一作用于由 {@code DocumentAutoConfiguration} 注册的合并 {@link OpenAPI} Bean。</p>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Slf4j
@@ -97,7 +97,6 @@ public class OpenApiParserService {
      * 解析所有分组的 OpenAPI 规范，生成统一的 ApiDocument
      *
      * @return ApiDocument 文档模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiDocument parseAllGroups() {
@@ -109,7 +108,6 @@ public class OpenApiParserService {
      * 实际执行解析（无缓存）
      *
      * @return ApiDocument 文档模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private ApiDocument doParseAllGroups() {
@@ -176,7 +174,6 @@ public class OpenApiParserService {
      * 分组列表 size 影响分组元数据展示。
      *
      * @return Integer 缓存 key
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private Integer computeCacheKey() {
@@ -193,7 +190,6 @@ public class OpenApiParserService {
      *
      * @param groupName 分组名称（仅用于日志记录）
      * @return ApiDocument 文档模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiDocument parseGroup(String groupName) {
@@ -205,7 +201,6 @@ public class OpenApiParserService {
      * 获取可用分组列表
      *
      * @return List<String> 分组名称集合
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<String> getAvailableGroups() {
@@ -219,7 +214,6 @@ public class OpenApiParserService {
     /**
      * 清空解析缓存（用于配置热更新后强制重新解析）
      *
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void invalidateCache() {

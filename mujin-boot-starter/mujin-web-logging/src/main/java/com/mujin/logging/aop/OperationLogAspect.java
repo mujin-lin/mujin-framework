@@ -6,7 +6,9 @@ import com.mujin.logging.collector.ParamCollector;
 import com.mujin.logging.configuration.LoggingProperties;
 import com.mujin.logging.enums.LogResultEnum;
 import com.mujin.logging.model.OperationLogContext;
+import com.mujin.logging.model.OperationLogParam;
 import com.mujin.logging.persistence.LogStorage;
+import com.mujin.logging.serializer.ParamJsonSerializer;
 import com.mujin.logging.persistence.NoOpLogStorage;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -24,7 +26,7 @@ import java.util.concurrent.RejectedExecutionException;
  * 操作日志 AOP 织入（L2 阶段：通过 collector 链填充 Web/登录人/SpEL/入参上下文，
  * 通过 Aspect 在 proceed() 后显式采集出参）
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Aspect
@@ -122,17 +124,22 @@ public class OperationLogAspect {
     }
 
     /**
-     * 持久化（L3 阶段：异步 + 同步降级）
+     * 持久化（L3 阶段：异步 + 丢弃降级）
      * <p>
-     * 异步路径：{@link TaskExecutor#execute(Runnable)}；队列满时退化为同步执行，保证不丢日志。
-     * 同步路径：直接由当前线程写入。
+     * 异步路径：{@link TaskExecutor#execute(Runnable)}；队列满时由丢弃策略丢弃任务
+     * （操作日志可容忍丢失，绝不在请求线程内同步执行存储 IO）。
+     * 同步路径（async=false）：直接由当前线程写入。
      * 任何存储异常均被吞掉，仅打印 warn，不影响业务主流程。
      *
      * @param context 上下文
      */
     private void persist(OperationLogContext context) {
         LogStorage storage = logStorageProvider.getIfAvailable(NoOpLogStorage::new);
-        Runnable task = () -> safeSave(storage, context);
+        Runnable task = () -> {
+            // 在异步线程内完成参数值脱敏序列化（采集阶段暂存的是原始引用），把大对象 JSON 开销移出请求线程
+            resolveParams(context);
+            safeSave(storage, context);
+        };
 
         if (!properties.isAsync()) {
             // 关闭异步时直接同步写
@@ -150,10 +157,8 @@ public class OperationLogAspect {
         try {
             executor.execute(task);
         } catch (RejectedExecutionException ex) {
-            // 队列满、shutdown 中等场景：CallerRunsPolicy 内部已可能处理，
-            // 此处再兜底一次同步执行，确保不丢日志
-            LOG.warn("[OPERATION-LOG] Async queue rejected, falling back to a synchronous write: {}", ex.getMessage());
-            task.run();
+            // 执行器 shutdown 等场景：丢弃日志（丢日志优于阻塞请求线程），由丢弃计数统一观察
+            LOG.debug("[OPERATION-LOG] Executor rejected log task, discarded: {}", ex.getMessage());
         }
     }
 
@@ -168,6 +173,23 @@ public class OperationLogAspect {
             storage.save(context);
         } catch (Exception e) {
             LOG.warn("[OPERATION-LOG] Persistence failed: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 将采集阶段暂存的原始参数引用统一脱敏序列化为字符串（幂等：String 直接返回）
+     *
+     * @param context 操作日志上下文
+     */
+    private void resolveParams(OperationLogContext context) {
+        if (context.getParams() != null) {
+            for (OperationLogParam param : context.getParams()) {
+                param.setParamValue(ParamJsonSerializer.resolveValue(param.getParamValue()));
+            }
+        }
+        if (context.getResultParam() != null) {
+            context.getResultParam().setParamValue(
+                    ParamJsonSerializer.resolveValue(context.getResultParam().getParamValue()));
         }
     }
 }

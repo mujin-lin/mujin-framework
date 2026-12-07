@@ -6,22 +6,51 @@ import cn.hutool.core.util.StrUtil;
 import com.mujin.commons.web.constants.RequestConstants;
 import org.springframework.util.ObjectUtils;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import java.net.*;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * 获取 IP 方法
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @SuppressWarnings("unused")
 public final class IpUtils {
+    /**
+     * 优先匹配的网卡名称前缀（按优先级排序）
+     */
+    private static final String[] PREFERRED_NIC_PREFIXES = {"eth", "en", "bond", "wlan"};
+
+    /**
+     * 匹配常见的无效/虚拟网卡前缀
+     */
+    private static final Pattern INVALID_NIC_PATTERN = Pattern.compile("^(lo|docker|veth|br-|virbr|vmnet|tun|tap|utun).*");
+
+    /**
+     * 静态缓存，部署服务器 ip
+     */
+    private static volatile String SERVER_IP;
+    /**
+     * 部署服务器网络名
+     */
+    private static volatile String HOST_NAME;
+
 
     /**
      * 私有化常量构造
      */
     private IpUtils() {
 
+    }
+
+    static {
+        // 静态块兜底（防止非 Spring 环境下调用）
+        if (SERVER_IP == null) {
+            initServerInfo();
+        }
     }
 
     /**
@@ -128,7 +157,7 @@ public final class IpUtils {
      * @return byte 字节
      */
     public static byte[] textToNumericFormatV4(String text) {
-        if (text.length() == 0) {
+        if (StrUtil.isBlank(text)) {
             return null;
         }
 
@@ -195,21 +224,122 @@ public final class IpUtils {
         return bytes;
     }
 
-    public static String getHostIp() {
+    /**
+     * 获取部署服务器 ip 地址
+     *
+     * @return ip 地址
+     */
+    public static String getServerIp() {
+        return SERVER_IP;
+    }
+
+    /**
+     * 获取部署服务器网络名
+     *
+     * @return 网络名
+     */
+    public static String getHostName() {
+        return HOST_NAME;
+    }
+
+    /**
+     * 初始化服务器信息
+     */
+    private static synchronized void initServerInfo() {
+        if (StrUtil.isNotBlank(SERVER_IP)) {
+            // 防止重复初始化
+            return;
+        }
+
+        // 其次尝试从系统环境变量获取
+        String envIp = System.getenv("SERVER_IP");
+        if (envIp != null && !envIp.trim().isEmpty()) {
+            SERVER_IP = envIp.trim();
+            HOST_NAME = resolveHostName();
+            return;
+        }
+
+        // 最后通过网卡遍历自动探测
+        SERVER_IP = resolveServerIpByInterfaces();
+        HOST_NAME = resolveHostName();
+    }
+
+    /**
+     * 解析 hostname
+     *
+     * @return hostname
+     */
+    private static String resolveHostName() {
         try {
-            return InetAddress.getLocalHost().getHostAddress();
-        } catch (UnknownHostException ignored) {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (Exception e) {
+            return "unknown";
+        }
+    }
+
+    /**
+     * 从服务器网卡中获取服务器 ip
+     *
+     * @return 服务器 ip
+     */
+    private static String resolveServerIpByInterfaces() {
+        try {
+            // 收集所有符合条件的 IP，按网卡优先级排序
+            Map<String, String> nicIpMap = new HashMap<>();
+            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+
+            while (interfaces.hasMoreElements()) {
+                NetworkInterface ni = interfaces.nextElement();
+
+                if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) {
+                    continue;
+                }
+                if (INVALID_NIC_PATTERN.matcher(ni.getName()).matches()) {
+                    continue;
+                }
+
+                Enumeration<InetAddress> addresses = ni.getInetAddresses();
+                while (addresses.hasMoreElements()) {
+                    InetAddress addr = addresses.nextElement();
+                    if (isValidIpv4(addr)) {
+                        // 记录网卡名和 IP，后续按优先级挑选
+                        nicIpMap.put(ni.getName(), addr.getHostAddress());
+                        // 一个网卡取一个有效 IP 即可
+                        break;
+                    }
+                }
+            }
+
+            // 按优先网卡前缀顺序查找
+            for (String prefix : PREFERRED_NIC_PREFIXES) {
+                for (Map.Entry<String, String> entry : nicIpMap.entrySet()) {
+                    if (entry.getKey().startsWith(prefix)) {
+                        return entry.getValue();
+                    }
+                }
+            }
+
+            // 如果没有匹配到优先网卡，返回任意一个有效的
+            return nicIpMap.values().stream().findFirst().orElse(RequestConstants.LOCALHOST);
+
+        } catch (SocketException ignored) {
         }
         return RequestConstants.LOCALHOST;
     }
 
-    public static String getHostName() {
-        try {
-            return InetAddress.getLocalHost().getHostName();
-        } catch (UnknownHostException ignored) {
-        }
-        return RequestConstants.UNKNOWN;
+    /**
+     * 判断是否要排除当前 ip
+     *
+     * @param addr 网络地址的实例
+     * @return 是否排除
+     */
+    private static boolean isValidIpv4(InetAddress addr) {
+        return addr instanceof Inet4Address
+                && !addr.isLoopbackAddress()
+                && !addr.isLinkLocalAddress()
+                && !addr.isMulticastAddress()
+                // 排除 0.0.0.0
+                && !addr.isAnyLocalAddress();
     }
-
 
 }

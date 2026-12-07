@@ -18,7 +18,7 @@ import java.util.Set;
  * 提供 $ref 提取、Schema 基础判断、OpenAPI 合并等通用操作。
  * 全部方法为静态，无需实例化。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @SuppressWarnings("unused")
@@ -27,7 +27,6 @@ public final class OpenApiUtil {
     /**
      * 私有构造，禁止实例化
      *
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private OpenApiUtil() {
@@ -40,7 +39,6 @@ public final class OpenApiUtil {
      *
      * @param ref $ref 引用字符串
      * @return String 模型名称；输入为空时返回 {@code null}
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static String extractRefName(String ref) {
@@ -59,7 +57,6 @@ public final class OpenApiUtil {
      *
      * @param schema OpenAPI Schema
      * @return boolean true 表示为基本类型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static boolean isPrimitiveType(Schema<?> schema) {
@@ -74,7 +71,6 @@ public final class OpenApiUtil {
      *
      * @param schema OpenAPI Schema
      * @return boolean true 表示为数组
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static boolean isArrayType(Schema<?> schema) {
@@ -91,7 +87,6 @@ public final class OpenApiUtil {
      *
      * @param sources OpenAPI 列表，允许为空
      * @return OpenAPI 合并后的规范；输入为空时返回空 OpenAPI 实例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static OpenAPI mergeOpenApis(List<OpenAPI> sources) {

@@ -8,7 +8,7 @@ import lombok.Data;
  * 承载 OpenAPI {@code components.securitySchemes} 中的 OAuth2/JWT/APIKey 等通用字段。
  * OAuth flow 详情暂不展开（按需扩展）。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Data

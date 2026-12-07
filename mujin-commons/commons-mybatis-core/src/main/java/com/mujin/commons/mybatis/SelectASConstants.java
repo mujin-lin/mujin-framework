@@ -3,7 +3,7 @@ package com.mujin.commons.mybatis;
 /**
  * 常量类
  *
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 public final class SelectASConstants {

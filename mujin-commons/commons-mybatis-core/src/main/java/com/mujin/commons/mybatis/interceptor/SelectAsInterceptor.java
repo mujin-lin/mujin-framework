@@ -35,7 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 只替换 resultType，不改写 SQL，与 MybatisPlusInterceptor（分页等 InnerInterceptor）解耦；
  * 重建结果按「语句 id + clazz + Configuration」缓存，热路径仅一次字符串后缀判断与一次本地缓存读取。
  *
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 @Intercepts({
@@ -58,7 +58,6 @@ public class SelectAsInterceptor implements Interceptor {
      * @param invocation 调用信息
      * @return Object 查询结果
      * @throws Throwable 反射调用异常
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Override
@@ -88,7 +87,6 @@ public class SelectAsInterceptor implements Interceptor {
      *
      * @param target 目标对象
      * @return Object 代理对象
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Override
@@ -100,7 +98,6 @@ public class SelectAsInterceptor implements Interceptor {
      * 读取插件配置属性（当前无配置项）
      *
      * @param properties 配置属性
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Override
@@ -113,7 +110,6 @@ public class SelectAsInterceptor implements Interceptor {
      *
      * @param ms 待判断的语句
      * @return boolean true 表示是 SelectAs 语句
-     * @author wuchenglin
      * @date 2026-11-30
      */
     private boolean isSelectAsStatement(MappedStatement ms) {
@@ -128,7 +124,6 @@ public class SelectAsInterceptor implements Interceptor {
      *
      * @param parameter 查询参数对象
      * @return Class&lt;?&gt; 结果映射类型，未指定时返回 null
-     * @author wuchenglin
      * @date 2026-11-30
      */
     private Class<?> extractClazz(Object parameter) {
@@ -147,7 +142,6 @@ public class SelectAsInterceptor implements Interceptor {
      * @param ms    原始语句
      * @param clazz 结果映射类型
      * @return MappedStatement resultType 为 clazz 的语句
-     * @author wuchenglin
      * @date 2026-11-30
      */
     private MappedStatement getOrBuildMappedStatement(MappedStatement ms, Class<?> clazz) {
@@ -156,8 +150,9 @@ public class SelectAsInterceptor implements Interceptor {
         if (cached != null && cached.getConfiguration() == ms.getConfiguration()) {
             return cached;
         }
-        MappedStatement rebuilt = rebuildMappedStatement(ms, clazz);
-        statementCache.put(key, rebuilt);
+        // computeIfAbsent 保证并发下同一 key 仅构建一次（原 get-then-put 并发时可能重复重建，结果幂等但浪费）
+        MappedStatement rebuilt = statementCache.computeIfAbsent(key,
+                k -> rebuildMappedStatement(ms, clazz));
         return rebuilt;
     }
 
@@ -167,7 +162,6 @@ public class SelectAsInterceptor implements Interceptor {
      * @param ms    原始语句
      * @param clazz 结果映射类型
      * @return MappedStatement 重建后的语句
-     * @author wuchenglin
      * @date 2026-11-30
      */
     private MappedStatement rebuildMappedStatement(MappedStatement ms, Class<?> clazz) {
@@ -210,7 +204,6 @@ public class SelectAsInterceptor implements Interceptor {
      * @param boundSql    绑定 SQL
      * @param clazz       结果映射类型
      * @return CacheKey 缓存 key
-     * @author wuchenglin
      * @date 2026-11-30
      */
     private CacheKey buildCacheKey(MappedStatement ms, Object parameter, RowBounds rowBounds, BoundSql boundSql,

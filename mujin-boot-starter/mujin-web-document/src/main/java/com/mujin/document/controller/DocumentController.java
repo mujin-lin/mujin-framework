@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.mujin.commons.lang.exception.BusinessException;
+import com.mujin.commons.web.enums.error.DataError;
 import com.mujin.commons.web.response.ResponseResult;
 import com.mujin.commons.web.response.ResponseUtils;
 import com.mujin.document.code.DocumentErrorCode;
@@ -14,6 +15,7 @@ import com.mujin.document.model.PageResult;
 import com.mujin.document.service.CodeExampleGenerator;
 import com.mujin.document.service.OpenApiParserService;
 import com.mujin.document.service.PdfExportService;
+import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.models.OpenAPI;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.models.GroupedOpenApi;
@@ -32,10 +34,13 @@ import java.util.stream.Collectors;
  * <p>
  * 提供分组查询（支持分页/搜索）、OpenAPI 规范导出（JSON / YAML，按分组过滤）、PDF 导出等 REST 接口。
  * 异常统一由 {@code DocumentExceptionHandler} 处理。
+ * <p>
+ * 通过 {@link Hidden} 注解标记，本模块自身的接口不会被 springdoc 扫描进 OpenAPI 文档。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
+@Hidden
 @Slf4j
 @RestController
 @RequestMapping("/api-docs")
@@ -65,7 +70,6 @@ public class DocumentController {
      * @param size   每页大小（默认 20，-1 表示不分页）
      * @param search 搜索关键字（按分组名称模糊匹配，可空）
      * @return PageResult<String> 分组列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @GetMapping("/groups")
@@ -74,10 +78,10 @@ public class DocumentController {
             @RequestParam(name = "size", defaultValue = "20") int size,
             @RequestParam(name = "search", required = false) String search) {
         if (page < 0) {
-            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "page must be >= 0");
+            throw BusinessException.of(DocumentErrorCode.INVALID_PARAM, "page must be >= 0");
         }
         if (size < -1 || size == 0) {
-            throw new BusinessException(DocumentErrorCode.INVALID_PARAM, "size must be -1 or > 0");
+            throw BusinessException.of(DocumentErrorCode.INVALID_PARAM, "size must be -1 or > 0");
         }
 
         List<String> all = groupedOpenApis.stream()
@@ -104,7 +108,6 @@ public class DocumentController {
      * @param group  分组名称
      * @param search 搜索关键字（按 path/summary 模糊匹配，可空）
      * @return ResponseEntity<String> OpenAPI JSON 字符串
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @GetMapping(value = "/spec/{group}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -112,7 +115,7 @@ public class DocumentController {
                                               @RequestParam(name = "search", required = false) String search) {
         OpenAPI openApi = findOpenApiByGroup(group);
         if (openApi == null) {
-            throw new BusinessException(DocumentErrorCode.SPEC_NOT_FOUND,
+            throw BusinessException.of(DocumentErrorCode.SPEC_NOT_FOUND,
                     "Group not found: " + group);
         }
 
@@ -122,7 +125,7 @@ public class DocumentController {
             return ResponseEntity.ok(json);
         } catch (JsonProcessingException e) {
             // 由 DocumentExceptionHandler 处理
-            throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
+            throw BusinessException.of(DocumentErrorCode.SERIALIZE_FAILED,
                     "Failed to serialize OpenAPI: " + e.getOriginalMessage(), e);
         }
     }
@@ -132,7 +135,6 @@ public class DocumentController {
      *
      * @param groups 分组名称列表（可空，多个用逗号分隔）
      * @return ResponseEntity<String> YAML 字符串
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @GetMapping(value = "/export/yaml", produces = "application/yaml")
@@ -148,7 +150,7 @@ public class DocumentController {
             headers.setContentDispositionFormData("attachment", "openapi.yaml");
             return ResponseEntity.ok().headers(headers).body(yaml);
         } catch (JsonProcessingException e) {
-            throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
+            throw BusinessException.of(DocumentErrorCode.SERIALIZE_FAILED,
                     "Failed to serialize YAML: " + e.getOriginalMessage(), e);
         }
     }
@@ -158,7 +160,6 @@ public class DocumentController {
      *
      * @param groups 分组名称列表（可空，多个用逗号分隔）
      * @return ResponseEntity<String> JSON 字符串
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @GetMapping(value = "/export/json", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -174,7 +175,7 @@ public class DocumentController {
             headers.setContentDispositionFormData("attachment", "openapi.json");
             return ResponseEntity.ok().headers(headers).body(json);
         } catch (JsonProcessingException e) {
-            throw new BusinessException(DocumentErrorCode.SERIALIZE_FAILED,
+            throw BusinessException.of(DocumentErrorCode.SERIALIZE_FAILED,
                     "JSON serialization failed: " + e.getOriginalMessage(), e);
         }
     }
@@ -186,7 +187,6 @@ public class DocumentController {
      *
      * @param request 导出参数（可空）
      * @return ResponseEntity<byte[]> PDF 字节流
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @PostMapping(value = "/export/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
@@ -200,7 +200,7 @@ public class DocumentController {
             headers.setContentDispositionFormData("attachment", req.getFileName() + ".pdf");
             return ResponseEntity.ok().headers(headers).body(pdfBytes);
         } catch (Exception e) {
-            throw new BusinessException(DocumentErrorCode.EXPORT_FAILED,
+            throw BusinessException.of(DocumentErrorCode.EXPORT_FAILED,
                     "PDF export failed: " + e.getMessage(), e);
         }
     }
@@ -210,7 +210,6 @@ public class DocumentController {
      *
      * @param group 分组名称
      * @return OpenAPI 规范实例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private OpenAPI findOpenApiByGroup(String group) {
@@ -225,7 +224,6 @@ public class DocumentController {
      * 合并所有分组的 OpenAPI 规范
      *
      * @return OpenAPI 合并结果
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private OpenAPI mergeAll() {
@@ -237,7 +235,6 @@ public class DocumentController {
      *
      * @param groups 逗号分隔的分组名
      * @return List<String> 分组列表（空表示不过滤）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private List<String> parseGroupFilter(String groups) {
@@ -260,7 +257,6 @@ public class DocumentController {
      * @param source 原始 OpenAPI
      * @param groups 分组列表
      * @return OpenAPI 过滤后的副本
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private OpenAPI filterOpenApiByGroups(OpenAPI source, List<String> groups) {
@@ -276,7 +272,6 @@ public class DocumentController {
      * @param source 原始 OpenAPI
      * @param search 搜索关键字（可空）
      * @return OpenAPI 过滤后的副本；空关键字返回原对象
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private OpenAPI filterOpenApiBySearch(OpenAPI source, String search) {
@@ -317,7 +312,6 @@ public class DocumentController {
      * @param size   每页大小
      * @param search 搜索关键字
      * @return ResponseResult<PageResult<ApiEndpoint>>
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @GetMapping("/endpoints")

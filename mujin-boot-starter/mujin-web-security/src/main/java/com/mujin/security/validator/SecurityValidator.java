@@ -6,7 +6,7 @@ import com.mujin.security.validator.context.PreHandleValidatorContext;
 /**
  * 校验器
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 public interface SecurityValidator {

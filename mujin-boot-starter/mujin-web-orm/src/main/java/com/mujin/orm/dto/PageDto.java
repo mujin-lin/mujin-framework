@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * 分页查询的基础类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @Data

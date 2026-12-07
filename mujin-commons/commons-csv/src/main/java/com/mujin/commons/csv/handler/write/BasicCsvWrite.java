@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /**
  * 基础数据处理handler
- * @author chenglin.wu
+ * @author mujin
  */
 public class BasicCsvWrite extends CsvBasicAbstractHandler {
 

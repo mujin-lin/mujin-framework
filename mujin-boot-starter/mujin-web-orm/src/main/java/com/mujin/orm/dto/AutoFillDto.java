@@ -2,12 +2,13 @@ package com.mujin.orm.dto;
 
 
 import cn.hutool.core.util.ObjectUtil;
+import com.mujin.commons.lang.exception.FrameworkException;
 import lombok.Data;
 
 /**
  * 自动注入的配置信息
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 @Data
@@ -69,8 +70,16 @@ public class AutoFillDto {
         }
 
         public AutoFillDto build() {
-            if (ObjectUtil.hasNull(this.fillDto.fillClass, this.fillDto.fillColumnName) && !this.fillDto.nullVal && ObjectUtil.hasNull(this.fillDto.fillVal)) {
-                throw new RuntimeException("create fill dto fill,please check your handler,column name is : " + this.fillDto.fillColumnName);
+            // fillClass / fillColumnName 任何场景都必须非空（原逻辑用 && 连接，fillVal 非空时会漏过校验）
+            if (ObjectUtil.hasNull(this.fillDto.fillClass, this.fillDto.fillColumnName)) {
+                throw new FrameworkException(String.format(
+                        "Failed to build AutoFillDto: fillClass and fillColumnName must not be null, column name: [%s]",
+                        this.fillDto.fillColumnName));
+            }
+            if (!this.fillDto.nullVal && this.fillDto.fillVal == null) {
+                throw new FrameworkException(String.format(
+                        "Failed to build AutoFillDto: fillVal must not be null for column [%s] "
+                                + "(set nullVal(true) to allow a null value)", this.fillDto.fillColumnName));
             }
             return this.fillDto;
         }

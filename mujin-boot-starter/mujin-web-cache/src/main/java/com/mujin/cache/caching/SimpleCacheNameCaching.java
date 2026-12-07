@@ -12,7 +12,7 @@ import java.util.List;
  * Redis 特有配置（前缀、序列化器）提供默认方法，返回 null 时使用框架默认值：
  * 命名空间 {@code cache:${spring.application.name}:}、value JSON 序列化、key 字符串序列化。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 public interface SimpleCacheNameCaching extends CacheManagerCacheNameCaching {
@@ -22,7 +22,6 @@ public interface SimpleCacheNameCaching extends CacheManagerCacheNameCaching {
      * {@code cache:${spring.application.name}:}
      *
      * @return String 缓存前缀，默认 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     default String cachePrefix() {
@@ -33,7 +32,6 @@ public interface SimpleCacheNameCaching extends CacheManagerCacheNameCaching {
      * 缓存 key 序列化器（Redis 模式生效），返回 null 时使用默认配置（字符串序列化）
      *
      * @return RedisSerializer&lt;String&gt; key 序列化器，默认 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     default RedisSerializer<String> keySerializer() {
@@ -44,7 +42,6 @@ public interface SimpleCacheNameCaching extends CacheManagerCacheNameCaching {
      * 缓存 value 序列化器（Redis 模式生效），返回 null 时使用默认配置（JSON 序列化）
      *
      * @return RedisSerializer&lt;?&gt; value 序列化器，默认 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     default RedisSerializer<?> valueSerializer() {

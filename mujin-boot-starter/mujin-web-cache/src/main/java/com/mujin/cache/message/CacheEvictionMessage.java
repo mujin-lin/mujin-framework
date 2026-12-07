@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
  * key 为空表示整个缓存名下的所有本地条目全部清除。消息体不携带缓存值，收到通知的节点
  * 下次读取时从 Redis L2 回源，避免一致性与序列化开销。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
@@ -56,7 +56,6 @@ public class CacheEvictionMessage {
      * 序列化为 JSON 字符串，序列化失败时返回 null 并记录告警
      *
      * @return String JSON 消息体，失败返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public String toJson() {
@@ -73,7 +72,6 @@ public class CacheEvictionMessage {
      *
      * @param json JSON 消息体
      * @return CacheEvictionMessage 消息对象，失败返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public static CacheEvictionMessage fromJson(String json) {

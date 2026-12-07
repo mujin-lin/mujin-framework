@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * 校验器注册包装类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 @Getter

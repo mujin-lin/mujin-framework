@@ -1,7 +1,7 @@
 package com.mujin.cache.manager;
 
 import cn.hutool.core.util.StrUtil;
-import com.mujin.cache.properties.CaffeineCacheProperties;
+import com.mujin.cache.properties.MujinCacheProperties;
 import org.springframework.cache.caffeine.CaffeineCache;
 
 import java.util.Objects;
@@ -17,7 +17,7 @@ import java.util.concurrent.Callable;
  * 业务侧 {@code @Cacheable(cacheNames = "xxx")} / {@code @CacheEvict(cacheNames = "xxx")}
  * 无需感知前缀即可自动命中并删除对应缓存空间。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 public class PrefixedCaffeineCache extends CaffeineCache {
@@ -34,7 +34,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * @param nativeCache     Caffeine 原生缓存
      * @param keyPrefix       key 前缀（以 {@code :} 结尾）
      * @param allowNullValues 是否允许缓存 null 值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public PrefixedCaffeineCache(String name, com.github.benmanes.caffeine.cache.Cache<Object, Object> nativeCache,
@@ -51,7 +50,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * @param configuredKeyPrefix 配置的前缀（可为 null）
      * @param applicationName     应用名（可为空）
      * @return String 以 {@code :} 结尾的前缀
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     public static String resolveBasePrefix(String configuredKeyPrefix, String applicationName) {
@@ -66,7 +64,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      *
      * @param key 业务 key
      * @return Object 物理 key
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private Object prefixedKey(Object key) {
@@ -78,7 +75,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      *
      * @param key 业务 key
      * @return Object 缓存值，未命中返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -93,7 +89,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * @param valueLoader 值加载器
      * @param <T>         值类型
      * @return T 缓存值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -108,7 +103,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * @param type 期望类型
      * @param <T>  值类型
      * @return T 缓存值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -121,7 +115,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      *
      * @param key   业务 key
      * @param value 缓存值
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -135,7 +128,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * @param key   业务 key
      * @param value 缓存值
      * @return ValueWrapper 已存在的旧值包装
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -147,7 +139,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      * 按物理 key 删除缓存
      *
      * @param key 业务 key
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -160,7 +151,6 @@ public class PrefixedCaffeineCache extends CaffeineCache {
      *
      * @param key 业务 key
      * @return boolean 删除前是否存在
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override
@@ -169,14 +159,13 @@ public class PrefixedCaffeineCache extends CaffeineCache {
     }
 
     /**
-     * 判断配置对象是否允许缓存 null 值
+     * 判断配置对象是否允许缓存 null 值（取合并后主配置的 Caffeine 段）
      *
      * @param properties 配置属性，可为 null
      * @return boolean true 表示允许
-     * @author chenglin.wu
-     * @date 2026-12-01
+     * @date 2026-12-02
      */
-    public static boolean resolveAllowNullValues(CaffeineCacheProperties properties) {
-        return Objects.isNull(properties) || properties.isCacheNullValues();
+    public static boolean resolveAllowNullValues(MujinCacheProperties properties) {
+        return Objects.isNull(properties) || properties.resolveCaffeineCacheNullValues();
     }
 }

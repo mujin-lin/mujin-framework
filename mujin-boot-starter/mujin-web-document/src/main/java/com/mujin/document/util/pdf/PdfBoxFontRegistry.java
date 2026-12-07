@@ -18,9 +18,9 @@ import java.io.IOException;
  * 并对外暴露 regular / bold / mono 三个字体引用，供 PDF 渲染层复用。
  *
  * <p>字体加载失败时降级到 PDFBox 内置 Type1 字体，但需注意 Type1 仅支持 Latin-1 字符，
- * 中文需配置 TTF 路径（{@code mujin.document.pdf-export.font-path}）。</p>
+ * 中文需配置 TTF 路径（{@code mujin.web.config.document.pdf-export.font-path}）。</p>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Slf4j
@@ -52,7 +52,6 @@ public class PdfBoxFontRegistry {
      * @param pdfDoc     PDF 文档
      * @param properties 文档配置属性
      * @throws IOException 字体加载失败时抛出
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void load(PDDocument pdfDoc, DocumentProperties properties) throws IOException {
@@ -81,7 +80,6 @@ public class PdfBoxFontRegistry {
      * 获取普通字体
      *
      * @return PDFont 普通字体
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDFont getRegularFont() {
@@ -92,7 +90,6 @@ public class PdfBoxFontRegistry {
      * 获取加粗字体
      *
      * @return PDFont 加粗字体
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDFont getBoldFont() {
@@ -103,7 +100,6 @@ public class PdfBoxFontRegistry {
      * 获取等宽字体（用于代码块）
      *
      * @return PDFont 等宽字体
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDFont getMonoFont() {
@@ -114,7 +110,6 @@ public class PdfBoxFontRegistry {
      * 是否使用 TTF 字体（决定是否需要 Unicode 清洗）
      *
      * @return boolean true 表示使用 TTF
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public boolean isUsingTrueType() {

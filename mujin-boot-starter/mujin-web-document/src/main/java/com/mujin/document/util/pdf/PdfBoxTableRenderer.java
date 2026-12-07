@@ -34,7 +34,7 @@ import java.io.IOException;
  *   }
  * }</pre>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Slf4j
@@ -71,7 +71,6 @@ public class PdfBoxTableRenderer {
      * @param widths     列宽比例（任意单位）
      * @param totalWidth 总可绘制宽度
      * @return float[] 绝对列宽
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public float[] computeColumnWidths(float[] widths, float totalWidth) {
@@ -96,7 +95,6 @@ public class PdfBoxTableRenderer {
      * @param colWidths 绝对列宽（与 {@link #computeColumnWidths} 返回值对应）
      * @param x         X 起始坐标
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void drawHeader(PDPageContentStream cs,
@@ -124,7 +122,6 @@ public class PdfBoxTableRenderer {
      * @param colWidths 绝对列宽
      * @param x         X 起始坐标
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void drawRow(PDPageContentStream cs,
@@ -150,7 +147,6 @@ public class PdfBoxTableRenderer {
      * @param text   原始文本
      * @param maxLen 最大字符数
      * @return String 截断后的文本
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static String truncate(String text, int maxLen) {

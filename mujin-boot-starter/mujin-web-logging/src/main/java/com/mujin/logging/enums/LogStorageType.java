@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * 日志存储后端类型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Getter

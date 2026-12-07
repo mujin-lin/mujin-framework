@@ -20,7 +20,7 @@ import java.util.List;
  * 业务侧可通过 Spring 自动注入额外的 {@link OperationLogCollector} Bean 实现扩展，
  * 由 {@code LoggingAutoConfiguration} 统一收集并按 {@code order()} 排序。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Getter

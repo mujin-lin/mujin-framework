@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 /**
  * 创建时间的自动填充处理类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 public class CreteTimeFillHandler implements InsertFillColumnHandler {

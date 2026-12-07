@@ -3,7 +3,7 @@ package com.mujin.commons.web.constants;
 /**
  * ip 相关常量
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public class RequestConstants {

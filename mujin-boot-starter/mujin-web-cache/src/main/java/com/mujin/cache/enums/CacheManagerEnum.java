@@ -6,7 +6,7 @@ import org.springframework.cache.annotation.Cacheable;
 /**
  * 缓存管理器的类型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 @Getter

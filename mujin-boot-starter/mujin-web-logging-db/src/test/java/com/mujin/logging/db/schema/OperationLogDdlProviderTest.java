@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link OperationLogDdlProvider} DDL 拼接回归测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 class OperationLogDdlProviderTest {

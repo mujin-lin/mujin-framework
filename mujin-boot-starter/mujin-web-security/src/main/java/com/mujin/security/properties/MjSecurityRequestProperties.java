@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * 请求相关配置
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/11
  */
 @Data

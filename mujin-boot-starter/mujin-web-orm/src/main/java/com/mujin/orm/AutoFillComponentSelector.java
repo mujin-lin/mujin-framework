@@ -9,7 +9,7 @@ import org.springframework.lang.NonNull;
 /**
  * 自动注入的扫描包配置
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/28
  */
 public class AutoFillComponentSelector implements DeferredImportSelector, Ordered {

@@ -19,6 +19,7 @@
         <module>commons-lang</module>
         <module>commons-web</module>
         <module>commons-mybatis-core</module>
+        <module>commons-mybatis-annotations</module>
     </modules>
 
     <properties>
@@ -45,6 +46,11 @@
             <dependency>
                 <groupId>com.mujin.commons</groupId>
                 <artifactId>commons-mybatis-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mujin.commons</groupId>
+                <artifactId>commons-mybatis-annotations</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

@@ -7,7 +7,7 @@ import com.mujin.commons.lang.exception.CommonsException;
 /**
  * csv处理时的可能会抛出的异常
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public class CsvException extends CommonsException {
 

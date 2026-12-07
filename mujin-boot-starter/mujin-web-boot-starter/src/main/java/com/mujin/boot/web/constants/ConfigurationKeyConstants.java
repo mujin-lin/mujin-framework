@@ -1,7 +1,7 @@
 package com.mujin.boot.web.constants;
 
 /**
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public final class ConfigurationKeyConstants {

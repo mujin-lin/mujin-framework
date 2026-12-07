@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 字段级注解：标记该字段在写入操作日志时按指定策略脱敏
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Target({ElementType.FIELD})

@@ -3,7 +3,7 @@ package com.mujin.commons.web.enums;
 /**
  * 缓存使用配置使用类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public enum CommonsConfigEnum {

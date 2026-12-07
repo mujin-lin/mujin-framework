@@ -21,6 +21,11 @@
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
             <optional>true</optional>
         </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
     <build>
         <!-- 显式启用 maven-compiler-plugin 以继承父 POM 的 annotationProcessorPaths 配置 -->

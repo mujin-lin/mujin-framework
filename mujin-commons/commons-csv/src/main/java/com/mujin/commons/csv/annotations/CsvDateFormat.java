@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 时间格式化
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

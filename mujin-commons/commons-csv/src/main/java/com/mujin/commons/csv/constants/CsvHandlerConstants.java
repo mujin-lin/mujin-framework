@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * csv 处理需要用到的常量
- *  @author chenglin.wu
+ *  @author mujin
  */
 public final class CsvHandlerConstants {
 

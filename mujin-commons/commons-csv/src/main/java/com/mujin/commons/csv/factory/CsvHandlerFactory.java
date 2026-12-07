@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 /**
  * 处理csv数据时的factory
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Slf4j
 @SuppressWarnings("unused")
@@ -46,18 +46,18 @@ public class CsvHandlerFactory {
      */
     private static final Map<CsvHandlerEnum, CsvWriteHandler> WRITE_HANDLER = new HashMap<>();
     /**
-     * 用户自定义写出的handler
+     * 用户自定义写出的handler（运行期可并发写入，须并发安全）
      */
-    private static final Map<CsvHandlerEnum, CsvWriteHandler> CUSTOMER_WRITE_HANDLER = new HashMap<>();
+    private static final Map<CsvHandlerEnum, CsvWriteHandler> CUSTOMER_WRITE_HANDLER = new ConcurrentHashMap<>();
 
     /**
      * 读取数据为类的handler
      */
     private static final Map<CsvHandlerEnum, CsvReadHandler> READ_HANDLER = new HashMap<>();
     /**
-     * 用户自定义读取的handler
+     * 用户自定义读取的handler（运行期可并发写入，须并发安全）
      */
-    private static final Map<CsvHandlerEnum, CsvReadHandler> CUSTOMER_READ_HANDLER = new HashMap<>();
+    private static final Map<CsvHandlerEnum, CsvReadHandler> CUSTOMER_READ_HANDLER = new ConcurrentHashMap<>();
 
 
     /**

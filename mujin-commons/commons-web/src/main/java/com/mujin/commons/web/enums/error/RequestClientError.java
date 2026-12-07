@@ -5,7 +5,7 @@ import com.mujin.commons.lang.code.AuthorizationErrorCode;
 /**
  * 请求客户端异常
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 public enum RequestClientError implements AuthorizationErrorCode {

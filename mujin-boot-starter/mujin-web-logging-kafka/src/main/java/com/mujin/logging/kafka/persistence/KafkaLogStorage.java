@@ -21,7 +21,7 @@ import org.springframework.kafka.core.KafkaTemplate;
  *     <li>发送异常 try-catch + warn，不污染业务主流程</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public class KafkaLogStorage implements LogStorage {

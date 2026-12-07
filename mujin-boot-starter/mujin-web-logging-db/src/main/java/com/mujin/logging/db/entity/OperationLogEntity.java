@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * 表结构遵循 {@code docs/logging-design.md} 第 6.1 节。L5 阶段会基于本实体自动建表，
  * 当前阶段（L3）仅作为 MyBatis-Plus 写入载体。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 @Data

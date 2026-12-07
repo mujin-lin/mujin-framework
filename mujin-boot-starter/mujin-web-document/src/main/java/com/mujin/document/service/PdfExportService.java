@@ -8,7 +8,7 @@ import java.io.OutputStream;
 /**
  * PDF 导出服务接口
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 public interface PdfExportService {

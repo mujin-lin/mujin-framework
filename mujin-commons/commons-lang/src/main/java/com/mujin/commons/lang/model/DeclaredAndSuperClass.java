@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 获取当前类和当前类父级的class对象及其所有的属性
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Getter
 public class DeclaredAndSuperClass {

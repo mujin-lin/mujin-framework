@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * {@link ParamJsonSerializer} 脱敏与忽略行为回归测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 class ParamJsonSerializerTest {

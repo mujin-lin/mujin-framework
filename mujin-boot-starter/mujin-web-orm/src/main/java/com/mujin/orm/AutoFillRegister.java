@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
  * 自动注入类的register,用于查找接口<br/>
  * InsertFillColumnHandler 和 UpdateFillColumnHandler 对应的实现类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 22:22
  */
 @Slf4j

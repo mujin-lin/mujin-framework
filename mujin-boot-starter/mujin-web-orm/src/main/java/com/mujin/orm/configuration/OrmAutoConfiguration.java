@@ -5,8 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.mujin.orm.constants.OrmConfigurationConstants;
+import com.mujin.orm.handler.FillSupplier;
 import com.mujin.orm.handler.InsertFillColumnHandler;
 import com.mujin.orm.handler.UpdateFillColumnHandler;
+import com.mujin.orm.handler.UpdateFillHandlerHolder;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -16,6 +19,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -24,12 +28,12 @@ import java.util.stream.Collectors;
  * <p>
  * 仅在 {@code mujin.orm.enabled=true} 且已注册 {@link MjOrmConfig} 时生效。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @Configuration
 @AutoConfigureAfter(MjOrmConfig.class)
-@ConditionalOnProperty(prefix = "mujin.orm", name = "enabled", matchIfMissing = false)
+@ConditionalOnProperty(prefix = OrmConfigurationConstants.MJ_ORM_CONFIG_KEY, name = "enabled")
 public class OrmAutoConfiguration {
 
     /**
@@ -49,30 +53,36 @@ public class OrmAutoConfiguration {
     }
 
     /**
-     * 注入自动填充数据
+     * 注入自动填充数据。
+     * <p>
+     * 传递方法引用（{@link FillSupplier}）而非调用结果：填充值在每次 insert / update 时才实时计算，
+     * 避免 Bean 创建时取值导致填充值被冻结为启动时刻的值；
+     * 排序后的更新处理器同时发布到 {@link UpdateFillHandlerHolder}，
+     * 供 UpdateWrapperGenUtils 构建 UpdateWrapper 时复用同一批用户自定义填充类
      *
      * @return MybatisPlusMetaHandler
-     * @author chenglin.wu
      * @date 2025/12/27
      */
     @Bean
     @ConditionalOnMissingBean
     public MybatisPlusMetaHandler mybatisPlusMetaHandler(ObjectProvider<InsertFillColumnHandler> insertFillColumnHandlers, ObjectProvider<UpdateFillColumnHandler> updateFillColumnHandlers) {
-
+        List<InsertFillColumnHandler> insertHandlers = insertFillColumnHandlers
+                .stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(InsertFillColumnHandler::getInsertFillOrder))
+                .toList();
+        List<UpdateFillColumnHandler> updateHandlers = updateFillColumnHandlers
+                .stream()
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(UpdateFillColumnHandler::getUpdateFillOrder))
+                .collect(Collectors.toList());
+        UpdateFillHandlerHolder.initUpdateHandlers(updateHandlers);
         return new MybatisPlusMetaHandler(
-                insertFillColumnHandlers
-                        .stream()
-                        .filter(Objects::nonNull)
-                        .filter(item -> Objects.nonNull(item.insertFill()))
-                        .sorted(Comparator.comparing(InsertFillColumnHandler::getInsertFillOrder))
-                        .map(InsertFillColumnHandler::insertFill)
+                insertHandlers.stream()
+                        .<FillSupplier>map(handler -> handler::insertFill)
                         .collect(Collectors.toList()),
-                updateFillColumnHandlers
-                        .stream()
-                        .filter(Objects::nonNull)
-                        .filter(item -> Objects.nonNull(item.updateFill()))
-                        .sorted(Comparator.comparing(UpdateFillColumnHandler::getUpdateFillOrder))
-                        .map(UpdateFillColumnHandler::updateFill)
+                updateHandlers.stream()
+                        .<FillSupplier>map(handler -> handler::updateFill)
                         .collect(Collectors.toList())
         );
     }
@@ -80,7 +90,7 @@ public class OrmAutoConfiguration {
     /**
      * 插件管理
      *
-     * @author chenglin.wu
+     * @author mujin
      * @date 2025/12/27
      */
     static class MybatisPlusInterceptorBuilder {

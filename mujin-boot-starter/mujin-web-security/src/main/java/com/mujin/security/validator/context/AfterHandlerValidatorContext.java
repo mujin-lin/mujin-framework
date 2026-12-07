@@ -2,26 +2,16 @@ package com.mujin.security.validator.context;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.Getter;
 
 /**
  * 请求处理后的 validator
  *
- * @author chenglin.wu
+ * @param exception                 异常信息
+ * @param preHandleValidatorContext 前置处理的 context
+ * @author mujin
  * @date 2025/12/13
  */
-@Getter
-public class AfterHandlerValidatorContext implements AfterValidatorContext {
-
-    /**
-     * 异常信息
-     */
-    private final Exception exception;
-    /**
-     * 前置处理的 context
-     */
-    private final PreHandleValidatorContext preHandleValidatorContext;
-
+public record AfterHandlerValidatorContext(Exception exception, PreHandleValidatorContext preHandleValidatorContext) implements AfterValidatorContext {
 
     public AfterHandlerValidatorContext(HttpServletRequest request, HttpServletResponse response, Object handler) {
         this(request, response, handler, null);
@@ -32,8 +22,7 @@ public class AfterHandlerValidatorContext implements AfterValidatorContext {
     }
 
     public AfterHandlerValidatorContext(PreHandleValidatorContext preHandleValidatorContext, Exception exception) {
-        this.preHandleValidatorContext = preHandleValidatorContext;
-        this.exception = exception;
+        this(exception, preHandleValidatorContext);
     }
 
     @Override

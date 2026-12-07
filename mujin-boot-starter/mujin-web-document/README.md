@@ -17,7 +17,7 @@
 | 📚 OpenAPI 3 | 完整 OpenAPI 3.0 规范生成（info / paths / components / tags / security） |
 | 🎨 Swagger UI | 自定义路径 `/doc.html`，支持主题、扩展点 |
 | 📤 多格式导出 | JSON / YAML / PDF 三种格式，PDF 基于 Apache PDFBox 3.x（Apache 2.0，**无 AGPL 风险**） |
-| 🧩 分组管理 | 多模块分组（`mujin.document.groups[]`），JSON/YAML/PDF 全部支持按分组过滤 |
+| 🧩 分组管理 | 多模块分组（`mujin.web.config.document.groups[]`），JSON/YAML/PDF 全部支持按分组过滤 |
 | 🔍 分页与搜索 | `/api-docs/groups`、`/api-docs/endpoints` 均支持 `page / size / search` |
 | ⚡ Caffeine 缓存 | `parseAllGroups()` 内置 Caffeine，命中后 < 5ms，TTL/容量可配 |
 | 🛡️ 统一异常 | `DocumentExceptionHandler` 统一处理业务/框架/序列化/IO 异常 |
@@ -62,28 +62,30 @@
 
 ```yaml
 mujin:
-  document:
-    enabled: true                       # 启用接口文档（默认 false）
-    title: "业务系统 API 文档"
-    version: "1.0.0"
-    description: "基于 OpenAPI 3.0 自动生成"
+  web:
+    config:
+      document:
+        enabled: true                       # 启用接口文档（默认 false）
+        title: "业务系统 API 文档"
+        version: "1.0.0"
+        description: "基于 OpenAPI 3.0 自动生成"
 
-    swagger-ui:
-      path: /doc.html                   # Swagger UI 路径
-      enabled: true
+        swagger-ui:
+          path: /doc.html                   # Swagger UI 路径
+          enabled: true
 
-    pdf-export:
-      enabled: true                     # 启用 PDF 导出
-      engine: PDFBOX                    # PDF 生成引擎
-      font-path: /opt/fonts/simhei.ttf  # 中文字体（可选）
-      page-size: A4                     # A4 / LETTER
-      include-examples: true
-      include-models: true
+        pdf-export:
+          enabled: true                     # 启用 PDF 导出
+          engine: PDFBOX                    # PDF 生成引擎
+          font-path: /opt/fonts/simhei.ttf  # 中文字体（可选）
+          page-size: A4                     # A4 / LETTER
+          include-examples: true
+          include-models: true
 
-    cache:                              # OpenAPI 解析缓存
-      enabled: true
-      ttl-seconds: 300
-      max-size: 100
+        cache:                              # OpenAPI 解析缓存
+          enabled: true
+          ttl-seconds: 300
+          max-size: 100
 ```
 
 ### 3. 启动验证
@@ -104,7 +106,7 @@ curl http://localhost:8080/api-docs/groups
 
 ## 📋 完整配置项
 
-### 顶层配置（`mujin.document.*`）
+### 顶层配置（`mujin.web.config.document.*`）
 
 | 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -118,7 +120,7 @@ curl http://localhost:8080/api-docs/groups
 | `basePackages` | List | `[]` | **@Deprecated**，由 springdoc 自动扫描 |
 | `excludedPaths` | List | `[]` | **@Deprecated**，由 springdoc 自动扫描 |
 
-### Swagger UI（`mujin.document.swagger-ui.*`）
+### Swagger UI（`mujin.web.config.document.swagger-ui.*`）
 
 | 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -134,7 +136,7 @@ curl http://localhost:8080/api-docs/groups
 | `site-title` | String | `` | 自定义站点标题 |
 | `favicon` | String | `` | 自定义 favicon |
 
-### PDF 导出（`mujin.document.pdf-export.*`）
+### PDF 导出（`mujin.web.config.document.pdf-export.*`）
 
 | 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -149,7 +151,7 @@ curl http://localhost:8080/api-docs/groups
 | `page-size` | String | `A4` | 纸张大小：`A4` / `LETTER` |
 | `margin` | int | `20` | 页面边距（mm） |
 
-### 缓存（`mujin.document.cache.*`）
+### 缓存（`mujin.web.config.document.cache.*`）
 
 | 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -157,21 +159,23 @@ curl http://localhost:8080/api-docs/groups
 | `ttl-seconds` | int | `300` | 缓存 TTL（秒） |
 | `max-size` | int | `100` | 缓存最大条目数（LRU） |
 
-### 分组（`mujin.document.groups[]`）
+### 分组（`mujin.web.config.document.groups[]`）
 
 ```yaml
 mujin:
-  document:
-    groups:
-      - name: "user"
-        displayName: "用户管理"
-        packagesToScan:
-          - "com.example.controller.user"
-        pathsToMatch:
-          - "/user/**"
-        pathsToExclude:
-          - "/user/internal/**"
-        order: 0
+  web:
+    config:
+      document:
+        groups:
+          - name: "user"
+            displayName: "用户管理"
+            packagesToScan:
+              - "com.example.controller.user"
+            pathsToMatch:
+              - "/user/**"
+            pathsToExclude:
+              - "/user/internal/**"
+            order: 0
 ```
 
 | 字段 | 类型 | 说明 |
@@ -205,7 +209,7 @@ springdoc 默认接口（仍然生效）：
 | GET | `/v3/api-docs` | 合并 OpenAPI 规范 |
 | GET | `/v3/api-docs/{group}` | 分组级 OpenAPI 规范 |
 | GET | `/swagger-ui.html` | springdoc 默认 Swagger UI（推荐改用 `/doc.html`） |
-| GET | `/doc.html` | 本模块自定义 Swagger UI |
+| GET | `/doc.html` | 本模块文档入口（重定向到 `/swagger-ui/index.html`，路径可通过 `swagger-ui.path` 修改） |
 
 ---
 
@@ -309,12 +313,14 @@ PDF 默认使用 PDFBox 内置 Helvetica，**不支持中文**。需提供 TTF �
 
 ```yaml
 mujin:
-  document:
-    pdf-export:
-      # 三种方式任选其一
-      font-path: /usr/share/fonts/simhei.ttf        # Linux 绝对路径
-      font-path: C:/Windows/Fonts/msyh.ttc          # Windows 绝对路径
-      font-path: classpath:fonts/simhei.ttf         # classpath 资源
+  web:
+    config:
+      document:
+        pdf-export:
+          # 三种方式任选其一
+          font-path: /usr/share/fonts/simhei.ttf        # Linux 绝对路径
+          font-path: C:/Windows/Fonts/msyh.ttc          # Windows 绝对路径
+          font-path: classpath:fonts/simhei.ttf         # classpath 资源
 ```
 
 字体未找到时自动降级到 Helvetica（中文显示 `?`），不会抛出异常。生产环境**务必**配置。
@@ -345,19 +351,19 @@ mvn -pl mujin-boot-starter/mujin-web-document test
 ## ❓ 常见问题
 
 **Q1：引入依赖后 `/v3/api-docs` 是空的？**  
-需在 `application.yml` 设置 `mujin.document.enabled=true`。模块默认关闭——这是插件化原则。
+需在 `application.yml` 设置 `mujin.web.config.document.enabled=true`。模块默认关闭——这是插件化原则。
 
 **Q2：第三方项目（`com.jjj.xxx`）的 Controller 会被自动扫描到吗？**  
 会。springdoc 2.7 默认扫描整个 Spring 应用上下文，`mujin-web-document` 完全复用其行为，无需配置 `packagesToScan`。
 
 **Q3：PDF 导出时中文显示 `?`？**  
-PDFBox 内置 Helvetica 不支持中文。需在 `mujin.document.pdf-export.font-path` 配置 TTF 字体路径。
+PDFBox 内置 Helvetica 不支持中文。需在 `mujin.web.config.document.pdf-export.font-path` 配置 TTF 字体路径。
 
 **Q4：为什么用 Apache PDFBox 而非 iText 7？**  
 iText 7 自 2021 年起改用 AGPL v3 许可证，强传染协议——任何"通过网络向用户提供"的应用（即便内网）必须开源。`mujin-framework` 作为被多个业务项目以二进制形式引用的基础框架，禁止引入此类依赖。PDFBox 3.x 是 Apache License 2.0，可商用、无传染性。
 
 **Q5：缓存 TTL 怎么调？**  
-通过 `mujin.document.cache.ttl-seconds`（默认 300 秒）。配置变更后通过 `OpenApiParserService#invalidateCache()` 主动清空。
+通过 `mujin.web.config.document.cache.ttl-seconds`（默认 300 秒）。配置变更后通过 `OpenApiParserService#invalidateCache()` 主动清空。
 
 **Q6：分组 `groups[]` 不配置会怎样？**  
 springdoc 自动使用默认 `default` 分组，扫描整个上下文。第三方包同样会被识别。配置 `groups[]` 后才会生成 `GroupedOpenApi` Bean。
@@ -373,7 +379,8 @@ springdoc 自动使用默认 `default` 分组，扫描整个上下文。第三�
 com.mujin.document/
 ├── auto/                    DocumentAutoConfiguration
 ├── code/                    DocumentErrorCode（6001-6099）
-├── configuration/           DocumentProperties（mujin.document.*）
+├── configuration/           DocumentProperties（mujin.web.config.document.*）
+├── constants/               DocumentConfigurationConstants（配置前缀常量）
 ├── controller/              DocumentController（/api-docs/*）
 ├── handler/                 DocumentExceptionHandler（统一异常处理）
 ├── model/                   ApiDocument / ApiEndpoint / PageResult / ...

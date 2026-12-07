@@ -16,7 +16,7 @@ import org.apache.ibatis.mapping.SqlSource;
  * 无需自定义 Wrapper。列以属性别名输出，DTO 属性名与实体属性名一致时自动映射；
  * 参数中的分页对象由 PaginationInnerInterceptor 识别处理，SQL 模板本身不感知分页。
  *
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 public class SelectListAs extends AbstractMethod {
@@ -24,7 +24,6 @@ public class SelectListAs extends AbstractMethod {
     /**
      * 构造方法，注入方法名为 selectListAs
      *
-     * @author wuchenglin
      * @date 2026-11-30
      */
     public SelectListAs() {
@@ -38,7 +37,6 @@ public class SelectListAs extends AbstractMethod {
      * @param modelClass  实体类型
      * @param tableInfo   表信息
      * @return MappedStatement
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Override

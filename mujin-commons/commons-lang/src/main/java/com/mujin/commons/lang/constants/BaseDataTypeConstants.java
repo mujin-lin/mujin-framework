@@ -6,7 +6,7 @@ import java.util.Set;
 /**
  * 基础数据类型的常量对应名字
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public final class BaseDataTypeConstants {
 

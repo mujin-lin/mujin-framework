@@ -1,5 +1,6 @@
 package com.mujin.document.configuration;
 
+import com.mujin.document.constants.DocumentConfigurationConstants;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -9,11 +10,11 @@ import java.util.List;
 /**
  * 接口文档配置属性
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data
-@ConfigurationProperties(prefix = "mujin.document")
+@ConfigurationProperties(prefix = DocumentConfigurationConstants.MJ_DOCUMENT_CONFIG_KEY)
 public class DocumentProperties {
 
     /**

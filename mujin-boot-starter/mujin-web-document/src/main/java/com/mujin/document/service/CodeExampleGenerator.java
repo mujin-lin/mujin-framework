@@ -13,7 +13,7 @@ import java.util.List;
  * 根据 {@link ApiEndpoint} 模型生成 cURL、Java（HttpClient）、Python（requests）、
  * JavaScript（fetch）四种语言的调用示例，供前端调试面板与 PDF 导出复用。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @SuppressWarnings("unused")
@@ -25,7 +25,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址（如 {@code http://localhost:8080}）
      * @return List<CodeExample> 代码示例列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<CodeExample> generateAll(ApiEndpoint endpoint, String baseUrl) {
@@ -43,7 +42,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址
      * @return CodeExample cURL 示例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public CodeExample generateCurl(ApiEndpoint endpoint, String baseUrl) {
@@ -78,7 +76,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址
      * @return CodeExample Java 示例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public CodeExample generateJava(ApiEndpoint endpoint, String baseUrl) {
@@ -106,7 +103,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址
      * @return CodeExample Python 示例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public CodeExample generatePython(ApiEndpoint endpoint, String baseUrl) {
@@ -133,7 +129,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址
      * @return CodeExample JavaScript 示例
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public CodeExample generateJavaScript(ApiEndpoint endpoint, String baseUrl) {
@@ -158,7 +153,6 @@ public class CodeExampleGenerator {
      * @param endpoint API 端点模型
      * @param baseUrl  接口基础地址
      * @return String 完整 URL
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private String buildUrl(ApiEndpoint endpoint, String baseUrl) {

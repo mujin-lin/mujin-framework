@@ -32,7 +32,7 @@ import java.util.List;
  * Apache PDFBox 使用 Apache License 2.0，可免费用于商业闭源产品，无传染性风险，
  * 适合作为 iText 7（AGPL）的替代方案。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Slf4j
@@ -95,7 +95,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param request     导出请求参数
      * @param outputStream 输出流
      * @throws Exception 导出异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @Override
@@ -148,7 +147,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param request  导出请求参数
      * @param filePath 文件路径
      * @throws Exception 导出异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @Override
@@ -165,7 +163,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param request  导出请求参数
      * @return byte[] PDF 字节内容
      * @throws Exception 导出异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @Override
@@ -180,7 +177,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * 获取引擎名称
      *
      * @return String 引擎名称
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     @Override
@@ -194,7 +190,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param document 原始文档
      * @param request 导出请求
      * @return ApiDocument 过滤后的文档（不影响原对象）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private ApiDocument filterDocument(ApiDocument document, ExportRequest request) {
@@ -244,7 +239,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param document API 文档模型
      * @param request  导出请求
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderCoverPage(PDDocument pdfDoc,
@@ -310,7 +304,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param fontReg  字体注册表
      * @param document API 文档模型
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderTableOfContents(PDDocument pdfDoc,
@@ -351,7 +344,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param endpoint 接口端点
      * @param request  导出请求
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderEndpoint(PDDocument pdfDoc,
@@ -445,7 +437,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param widths    列宽比例
      * @param rows      数据行
      * @param x         X 起始坐标
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderTableSinglePage(PDPageContentStream cs,
@@ -473,7 +464,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param layout  布局引擎
      * @param title   标题
      * @param boldFont 粗体字体
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void drawSectionTitle(PDPageContentStream cs,
@@ -493,7 +483,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param fontReg 字体注册表
      * @param models  数据模型列表
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderModelsSection(PDDocument pdfDoc,
@@ -551,7 +540,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      * @param fontReg  字体注册表
      * @param schemes  安全方案列表
      * @throws IOException IO 异常
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private void renderSecuritySchemesSection(PDDocument pdfDoc,
@@ -588,7 +576,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      *
      * @param s 安全方案
      * @return String 详情字符串
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private String formatSchemeDetail(ApiSecurityScheme s) {
@@ -616,7 +603,6 @@ public class PdfBoxPdfExportService implements PdfExportService {
      *
      * @param param 参数模型
      * @return String 格式化后的类型字符串
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private String formatType(ApiParameter param) {

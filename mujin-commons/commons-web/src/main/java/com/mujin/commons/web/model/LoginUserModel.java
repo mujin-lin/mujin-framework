@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 /**
  * 登录用户的 model
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 public interface LoginUserModel {

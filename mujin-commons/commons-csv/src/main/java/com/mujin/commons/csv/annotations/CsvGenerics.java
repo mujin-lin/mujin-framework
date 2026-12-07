@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 泛型属性读取写出标志
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

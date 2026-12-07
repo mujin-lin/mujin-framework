@@ -6,13 +6,10 @@ import com.mujin.security.interceptor.ValidatorInterceptor;
 import com.mujin.security.properties.MjSecurityRequestProperties;
 import com.mujin.security.validator.*;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.autoconfigure.AutoConfigureAfter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -22,15 +19,16 @@ import java.util.Objects;
 
 /**
  * 验证器的自动配置类
+ * <p>
+ * 收集容器中的 {@link SecurityValidatorConfigurer}（含框架默认的登录校验注册器）构建校验链，
+ * 通过 {@code mujin.web.config.request.security.validator-enable} 开关控制。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/13
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnBean(SecurityValidatorConfigurer.class)
 @ConditionalOnBooleanProperty(value = SecurityConfigurationConstants.ENABLE_SECURITY_VALIDATOR)
 @EnableConfigurationProperties(MjSecurityRequestProperties.class)
-@AutoConfigureAfter({Environment.class, SecurityValidatorConfigurer.class})
 public class ValidatorAutoConfiguration {
     /**
      * 是否开启安全验证链

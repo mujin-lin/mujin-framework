@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 /**
  * json 格式化类型处理
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public class JsonFormatterCsvWrite extends CsvJsonAbstractHandler {

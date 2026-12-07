@@ -23,7 +23,7 @@ import java.util.*;
 /**
  * 自定义的json 格式化类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 @SuppressWarnings("unused")

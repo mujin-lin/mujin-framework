@@ -13,7 +13,7 @@ import java.lang.annotation.*;
  * <br/>
  * 使用当前注解在启动类里面则不需要再使用@EnableCaching 开启缓存
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 @Target({ElementType.TYPE})
@@ -26,7 +26,6 @@ public @interface EnableCacheCustomizer {
      * 基础包扫描路径
      *
      * @return String
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     @AliasFor("basePackages")
@@ -36,7 +35,6 @@ public @interface EnableCacheCustomizer {
      * 基础包扫描路径
      *
      * @return String
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     @AliasFor("value")
@@ -46,16 +44,15 @@ public @interface EnableCacheCustomizer {
      * 当未找到对应的cache name时候是否允许在运行时创建对应的cache
      *
      * @return boolean
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     boolean allowRuntimeCreation() default true;
 
     /**
-     * 当前缓存管理器类型，当前配置与 spring.cache.type 不一致时，以 spring.cache.type 配置的为准
+     * 当前缓存管理器类型，与 mujin.web.config.cache.type（兼容旧 spring.cache.type）不一致时，
+     * 以配置的 type 为准
      *
      * @return CacheManagerEnum
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     CacheManagerEnum cacheType() default CacheManagerEnum.SIMPLE;

@@ -5,7 +5,7 @@ import com.mujin.logging.model.OperationLogContext;
 /**
  * 日志存储策略接口
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public interface LogStorage {

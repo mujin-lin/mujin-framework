@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 分页结果模型
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @Data
@@ -42,7 +42,6 @@ public class PageResult<T> {
      * @param total 总记录数
      * @param items 当前页数据
      * @return PageResult<T> 分页结果
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static <T> PageResult<T> of(int page, int size, long total, List<T> items) {

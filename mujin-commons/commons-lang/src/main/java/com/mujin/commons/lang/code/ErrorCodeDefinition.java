@@ -3,7 +3,7 @@ package com.mujin.commons.lang.code;
 /**
  * 错误编码定义
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/6
  */
 @FunctionalInterface

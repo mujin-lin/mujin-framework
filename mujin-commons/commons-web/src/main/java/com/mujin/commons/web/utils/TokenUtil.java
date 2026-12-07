@@ -8,7 +8,7 @@ import org.springframework.http.HttpHeaders;
 /**
  * 请求 header 的工具类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 public final class TokenUtil {

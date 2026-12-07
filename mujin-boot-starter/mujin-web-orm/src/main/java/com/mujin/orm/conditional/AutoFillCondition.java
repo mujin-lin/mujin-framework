@@ -11,7 +11,7 @@ import org.springframework.core.type.AnnotatedTypeMetadata;
 /**
  * 自动注入扫描的 conditional 判断条件
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/29
  */
 public class AutoFillCondition implements Condition {

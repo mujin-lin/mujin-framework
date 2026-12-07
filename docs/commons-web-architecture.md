@@ -27,6 +27,7 @@ com.mujin.commons.web/
 ├── constants/           RequestConstants / ReflectConstants
 ├── enums/               CommonsConfigEnum / DataError / RequestClientError
 ├── handler/             RequestInstance / RequestDealHandler / HttpServletRequestHandler / ServerRequestHandler
+├── holder/              LoginUserContextHolder（当前登录用户请求级缓存）
 ├── manager/             LoginUserManager（接口）
 ├── model/               LoginUserModel
 ├── request/             MjHttpRequestWrapper
@@ -162,32 +163,65 @@ public interface LoginUserModel {
 ### 6.2 `LoginUserManager` 接口
 
 ```java
-public interface LoginUserManager<T extends LoginUserModel> {
-    void setUser(HttpServletRequest request, T user);
-    T getUser(HttpServletRequest request);
-    void clear(HttpServletRequest request);
+public interface LoginUserManager {
+    void setLoginUser(LoginUserModel loginUser);
+    LoginUserModel getLoginUserByRequest(Object request);
+    LoginUserModel getLoginUserByToken(String token);
+    void deleteLoginUser(String token);
+    void deleteLoginUserById(String... redisId);
+    void refreshLoginTime(String token);
+    LoginUserModel getLoginUser(String cacheId);
+    String getCacheId(String token);
 }
 ```
 
 ### 6.3 内置实现
 
-`mujin-web-cache` 提供 `RedisLoginUserManager`：
+`mujin-web-cache` 提供 `RedisLoginUserManager`（每请求 redis 往返已优化：TTL 阈值续期、批量删除）：
 
 ```java
 @Autowired
-private LoginUserManager<LoginUserModel> loginUserManager;
+private LoginUserManager loginUserManager;
 
-public void login(HttpServletRequest req, String account) {
+public void login(String account) {
     LoginUserModel user = userService.findByAccount(account);
-    loginUserManager.setUser(req, user);
+    loginUserManager.setLoginUser(user);
 }
 
-public LoginUserModel currentUser(HttpServletRequest req) {
-    return loginUserManager.getUser(req);
+public LoginUserModel currentLoginUser() {
+    return LoginUserContextHolder.getLoginUser();
 }
 ```
 
-业务可自定义 `LoginUserManager`（如基于 Session / JWT / OAuth2）。
+业务可自定义 `LoginUserManager`（如基于 Session / JWT / OAuth2），标注 `@Primary` 覆盖框架默认实现。
+
+### 6.4 `LoginUserContextHolder`：当前登录用户请求级缓存
+
+避免业务代码每次获取当前用户都触发 Redis IO。业务代码任意层级直接调用，**无需传 request、无需自己管理 ThreadLocal**：
+
+```java
+LoginUserModel user = LoginUserContextHolder.getLoginUser();
+if (user != null) {
+    Long userId = user.getId();
+}
+```
+
+工作机制：
+
+1. **存储介质**：Spring `RequestContextHolder` 绑定的请求属性（底层线程变量，但由 Spring MVC 在每次请求结束时自动重置、随请求对象销毁）——**无需手动清除**，线程池复用不串数据、不泄漏
+2. **惰性解析**：请求属性未命中且请求头携带 token 时，通过注册的 `LoginUserManager` 查询一次并缓存到当前请求；同请求内后续调用全部命中内存缓存（含"已解析但未登录"的哨兵标记，无效 token 不会反复触发 IO）
+3. **可选依赖**：容器中存在 `LoginUserManager` 实现（如 cache 模块的 `RedisLoginUserManager`）时自动注册生效；无实现时 `getLoginUser()` 返回 null，不报错
+4. **与 security 模块协同**：`@LoginCheck` 校验通过后校验器会把已查出的用户直接写入 holder，业务侧获取时**零额外 IO**
+5. **非 Web 线程**（异步线程、定时任务）：`getLoginUser()` 返回 null
+
+API：
+
+| 方法 | 说明 |
+| --- | --- |
+| `getLoginUser()` | 获取当前登录用户（缓存优先，惰性解析） |
+| `setLoginUser(user)` | 直接写入缓存（供校验器复用已查出的对象） |
+| `clear()` | 显式提前失效（正常无需调用，请求结束自动清理） |
+| `register(manager)` | 注册兜底 `LoginUserManager`（自动装配调用，业务无需关心） |
 
 ---
 
@@ -246,6 +280,9 @@ byte[] body2 = StreamUtils.copyToByteArray(wrapped.getInputStream());
 | `printRequestParam` | boolean | 是否打印请求参数 |
 | `printRequestBody` | boolean | 是否打印请求 body |
 
+> 配置项由内置的 `RequestInfoPrintFilter`（`mujin-web-boot-starter` 自动注册，顺序最高优先级）消费：
+> 全部开关关闭时一次布尔判断即跳过；body 打印依赖 `MjHttpRequestWrapper` 可重复读（自动包装，multipart/超大/chunked 请求跳过 body 并打印跳过标记）；单字段 2048 字符截断。
+
 ---
 
 ## 9. 工具类
@@ -273,6 +310,7 @@ byte[] body2 = StreamUtils.copyToByteArray(wrapped.getInputStream());
 | 工具 | `com.mujin.commons.web.response.ResponseUtils` | 响应快捷构造 |
 | 接口 | `com.mujin.commons.web.manager.LoginUserManager` | 登录用户管理 |
 | 接口 | `com.mujin.commons.web.model.LoginUserModel` | 登录用户模型 |
+| 类 | `com.mujin.commons.web.holder.LoginUserContextHolder` | 当前登录用户请求级缓存 |
 | 类 | `com.mujin.commons.web.request.MjHttpRequestWrapper` | 请求包装器 |
 | 类 | `com.mujin.commons.web.utils.IpUtils` | IP 工具 |
 | 类 | `com.mujin.commons.web.utils.TokenUtil` | Token 工具 |
@@ -286,10 +324,10 @@ byte[] body2 = StreamUtils.copyToByteArray(wrapped.getInputStream());
 - `ResponseEntity`：需要精细控制 HTTP 状态码、响应头时使用（如 201 Created + Location header）
 
 **Q2：`@LoginCheck` 不生效？**  
-框架仅提供**标记**，需要在 `mujin-web-security` 模块注册 `LoginValidator` 实现真正的登录校验。
+默认登录校验由 `mujin-web-security` 内置的 `LoginCheckValidator` 提供，需引入该模块且容器中存在 `LoginUserManager` 实现（如 cache 模块）；也可自定义 `LoginCheckValidatorConfigurer` 覆盖默认实现。
 
 **Q3：登录用户管理想用 Session 而不是 Redis？**  
-实现 `LoginUserManager<LoginUserModel>` 接口，标注 `@Primary` 覆盖框架默认的 `RedisLoginUserManager`。
+实现 `LoginUserManager` 接口，标注 `@Primary` 覆盖框架默认的 `RedisLoginUserManager`。
 
 **Q4：`MjHttpRequestWrapper` 必须用吗？**  
 仅在需要**多次读取请求 body** 时使用（如同时记录操作日志 + 入参校验）。否则直接用原始 `HttpServletRequest` 即可。

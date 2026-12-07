@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
  * L1 阶段默认实现：仅打印日志，便于在 L2/L3 之前调试 Aspect 流程。
  * L3 阶段将由 {@code DbLogStorage} / {@code FileLogStorage} 取代。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public class NoOpLogStorage implements LogStorage {

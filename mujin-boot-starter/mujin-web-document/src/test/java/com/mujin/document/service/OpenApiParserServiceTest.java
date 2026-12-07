@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * OpenApiParserService 单元测试（缓存行为）
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 class OpenApiParserServiceTest {

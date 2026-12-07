@@ -14,7 +14,7 @@ import java.util.Date;
 /**
  * 自定义日期时间序列化器
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2021/4/19
  */
 public class CustomTimeSerializer extends JsonSerializer<Date> {

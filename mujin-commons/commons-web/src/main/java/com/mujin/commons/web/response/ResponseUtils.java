@@ -5,7 +5,7 @@ package com.mujin.commons.web.response;
 /**
  * 组建统一返回的工具类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 @SuppressWarnings({"unused", "rawtype"})

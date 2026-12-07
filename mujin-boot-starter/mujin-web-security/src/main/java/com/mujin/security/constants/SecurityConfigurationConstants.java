@@ -3,7 +3,7 @@ package com.mujin.security.constants;
 /**
  * 安全相关的配置类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/10
  */
 public final class SecurityConfigurationConstants {

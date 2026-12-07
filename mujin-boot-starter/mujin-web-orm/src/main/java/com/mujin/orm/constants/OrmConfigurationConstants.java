@@ -3,7 +3,7 @@ package com.mujin.orm.constants;
 /**
  * 持久化层配置信息
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/28
  */
 public final class OrmConfigurationConstants {

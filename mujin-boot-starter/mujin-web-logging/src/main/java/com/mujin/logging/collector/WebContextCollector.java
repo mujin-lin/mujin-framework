@@ -21,7 +21,7 @@ import java.util.UUID;
  * 非 Web 调用栈（定时任务 / 内部调用）下静默跳过，不抛异常。
  * traceId 优先从请求头 {@code X-Trace-Id} 读，缺失则生成 UUID 兜底。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public class WebContextCollector implements OperationLogCollector {

@@ -7,7 +7,7 @@ import java.nio.charset.Charset;
 /**
  * csv 处理数据的配置类
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Data
 public class CsvHandlerConfig {

@@ -13,7 +13,7 @@ import java.util.function.Supplier;
  * <br/>
  * 同时能够处理boolean类型
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public abstract class CsvBasicAbstractHandler implements CsvReadHandler, CsvWriteHandler {
 

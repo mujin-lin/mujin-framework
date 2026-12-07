@@ -4,7 +4,7 @@ package com.mujin.commons.web.constants;
 /**
  * 反射相关常量
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 13:18
  */
 public final class ReflectConstants {
@@ -43,12 +43,12 @@ public final class ReflectConstants {
 
     /**
      * tomcat 中HttpServletRequest中获取header的方法,<p/>
-     * 详情{@link javax.servlet.http.HttpServletRequest#getHeader(String)}
+     * 详情{@link jakarta.servlet.http.HttpServletRequest#getHeader(String)}
      */
     public static final String HTTP_SERVLET_REQUEST_GET_HEADER = "getHeader";
     /**
      * tomcat 中HttpServletRequest中获取header的方法,<p/>
-     * 详情{@link javax.servlet.http.HttpServletRequest#getHeaderNames()}
+     * 详情{@link jakarta.servlet.http.HttpServletRequest#getHeaderNames()}
      */
     public static final String HTTP_SERVLET_REQUEST_GET_HEADER_NAMES = "getHeaderNames";
     /**
@@ -60,7 +60,7 @@ public final class ReflectConstants {
     /**
      * HttpSercletRequest 类的包名
      */
-    public static final String HTTP_SERVLET_REQUEST_PACKAGE = "javax.servlet.http";
+    public static final String HTTP_SERVLET_REQUEST_PACKAGE = "jakarta.servlet.http";
     /**
      * ServerHttpRequest 包名
      */

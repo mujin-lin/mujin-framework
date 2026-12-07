@@ -16,7 +16,7 @@ import java.util.Date;
 /**
  * 自定义反序列化器
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2021/4/19
  */
 @SuppressWarnings("unused")

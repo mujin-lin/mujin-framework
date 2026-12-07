@@ -14,7 +14,7 @@ import java.util.List;
  * 并管理 PDF 文档的页面列表。
  * 不直接操作 {@code PDPageContentStream}，仅维护布局上下文。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @SuppressWarnings("unused")
@@ -82,7 +82,6 @@ public class PdfBoxLayoutEngine {
      *
      * @param pageSizeName 页面尺寸名
      * @return PDRectangle 页面尺寸
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public static PDRectangle resolvePageSize(String pageSizeName) {
@@ -97,7 +96,6 @@ public class PdfBoxLayoutEngine {
      *
      * @param pageSizeName 页面尺寸（A4 / LETTER）
      * @param marginMm     边距（毫米）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void configure(String pageSizeName, float marginMm) {
@@ -110,7 +108,6 @@ public class PdfBoxLayoutEngine {
      * 新建一页并切换当前 Y 坐标到顶部
      *
      * @return PDPage 新建的页面
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDPage newPage() {
@@ -125,7 +122,6 @@ public class PdfBoxLayoutEngine {
      * 推进 Y 坐标（向下移动）
      *
      * @param dy 推进距离（磅，正数向下）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void advanceY(float dy) {
@@ -136,7 +132,6 @@ public class PdfBoxLayoutEngine {
      * 设置当前 Y 坐标
      *
      * @param y Y 坐标
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public void setCurrentY(float y) {
@@ -147,7 +142,6 @@ public class PdfBoxLayoutEngine {
      * 获取当前 Y 坐标
      *
      * @return float Y 坐标
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public float getCurrentY() {
@@ -158,7 +152,6 @@ public class PdfBoxLayoutEngine {
      * 获取左边距 X 坐标
      *
      * @return float X 坐标
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public float getMarginX() {
@@ -169,7 +162,6 @@ public class PdfBoxLayoutEngine {
      * 获取可绘制区域宽度
      *
      * @return float 宽度（磅）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public float getContentWidth() {
@@ -180,7 +172,6 @@ public class PdfBoxLayoutEngine {
      * 获取可绘制区域高度
      *
      * @return float 高度（磅）
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public float getContentHeight() {
@@ -191,7 +182,6 @@ public class PdfBoxLayoutEngine {
      * 获取页面尺寸
      *
      * @return PDRectangle 页面尺寸
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDRectangle getPageSize() {
@@ -202,7 +192,6 @@ public class PdfBoxLayoutEngine {
      * 获取当前页
      *
      * @return PDPage 当前页
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public PDPage getCurrentPage() {
@@ -213,7 +202,6 @@ public class PdfBoxLayoutEngine {
      * 判断当前 Y 坐标是否低于底边距（需要换页）
      *
      * @return boolean true 表示需要换页
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public boolean needsNewPage() {

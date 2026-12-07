@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * 保证 File 与 Kafka 两种后端输出字段顺序与命名一致，便于消费侧统一解析。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 class ContextJsonMapperTest {

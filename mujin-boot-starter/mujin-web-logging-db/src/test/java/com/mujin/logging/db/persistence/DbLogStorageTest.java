@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 /**
  * {@link DbLogStorage} 持久化逻辑回归测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 class DbLogStorageTest {
@@ -79,10 +79,13 @@ class DbLogStorageTest {
         assertEquals(1, saved.getResult());
         assertNotNull(saved.getCreateTime());
 
-        // 验证参数表 insert 被调用 3 次（2 个入参 + 1 个出参）
-        ArgumentCaptor<OperationLogParamEntity> paramCaptor = ArgumentCaptor.forClass(OperationLogParamEntity.class);
-        verify(paramMapper, times(3)).insert(paramCaptor.capture());
-        List<OperationLogParamEntity> paramEntities = paramCaptor.getAllValues();
+        // 验证参数表批量 insert 被调用 1 次，包含 3 行（2 个入参 + 1 个出参）
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<OperationLogParamEntity>> paramCaptor =
+                ArgumentCaptor.forClass((Class<List<OperationLogParamEntity>>) (Class<?>) List.class);
+        verify(paramMapper, times(1)).insertBatch(any(String.class), paramCaptor.capture());
+        List<OperationLogParamEntity> paramEntities = paramCaptor.getValue();
+        assertEquals(3, paramEntities.size());
         assertEquals("IN", paramEntities.get(0).getParamType());
         assertEquals("IN", paramEntities.get(1).getParamType());
         assertEquals("OUT", paramEntities.get(2).getParamType());
@@ -106,15 +109,15 @@ class DbLogStorageTest {
         storage.save(context);
 
         verify(logMapper, times(1)).insert(any(OperationLogEntity.class));
-        // 无入参/出参，参数表 insert 不应被调用
-        verify(paramMapper, times(0)).insert(any(OperationLogParamEntity.class));
+        // 无入参/出参，参数表批量 insert 不应被调用
+        verify(paramMapper, times(0)).insertBatch(any(String.class), any());
     }
 
     @Test
     void testSaveNullContext() {
         storage.save(null);
         verify(logMapper, times(0)).insert(any(OperationLogEntity.class));
-        verify(paramMapper, times(0)).insert(any(OperationLogParamEntity.class));
+        verify(paramMapper, times(0)).insertBatch(any(String.class), any());
     }
 
     @Test
@@ -130,8 +133,8 @@ class DbLogStorageTest {
 
         storage.save(context);
 
-        // 仅 1 次参数表 insert（出参）
-        verify(paramMapper, times(1)).insert(any(OperationLogParamEntity.class));
+        // 仅 1 次参数表批量 insert（出参）
+        verify(paramMapper, times(1)).insertBatch(any(String.class), any());
     }
 
     @Test
@@ -145,6 +148,6 @@ class DbLogStorageTest {
         storage.save(context);
 
         verify(logMapper, times(1)).insert(any(OperationLogEntity.class));
-        verify(paramMapper, times(0)).insert(any(OperationLogParamEntity.class));
+        verify(paramMapper, times(0)).insertBatch(any(String.class), any());
     }
 }

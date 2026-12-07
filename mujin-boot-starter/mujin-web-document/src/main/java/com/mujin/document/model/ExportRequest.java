@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * API 文档导出请求参数
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data

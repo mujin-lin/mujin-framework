@@ -3,7 +3,7 @@ package com.mujin.commons.csv.enums;
 /**
  * csv处理的枚举
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public enum CsvHandlerEnum {
     /**

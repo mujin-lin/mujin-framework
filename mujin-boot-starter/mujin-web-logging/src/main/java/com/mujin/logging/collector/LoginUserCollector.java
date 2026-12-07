@@ -15,7 +15,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
  *   <li>最后兜底为登录人 ID</li>
  * </ol>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public class LoginUserCollector implements OperationLogCollector {

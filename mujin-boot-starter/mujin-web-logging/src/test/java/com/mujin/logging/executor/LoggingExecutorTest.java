@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * 仅验证 Bean 构造后参数正确，避免并发断言带来的脆弱测试。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 class LoggingExecutorTest {
@@ -44,17 +44,37 @@ class LoggingExecutorTest {
     }
 
     @Test
-    void testRejectedHandlerIsCallerRuns() {
+    void testQueueFullDiscardsTaskAndCounts() {
         LoggingProperties properties = new LoggingProperties();
-        properties.setThreadPoolSize(2);
+        // core=1, max=2, queue=1：3 个阻塞任务占满 2 线程 + 1 队列位，第 4 个任务应被丢弃
+        properties.setThreadPoolSize(1);
         properties.setQueueCapacity(1);
 
         LoggingExecutor executor = new LoggingExecutor(properties);
         executor.initialize();
-        ThreadPoolExecutor raw = executor.getThreadPoolExecutor();
-        assertNotNull(raw);
-        assertTrue(raw.getRejectedExecutionHandler() instanceof ThreadPoolExecutor.CallerRunsPolicy);
-        executor.shutdown();
+        try {
+            java.util.concurrent.CountDownLatch blocker = new java.util.concurrent.CountDownLatch(1);
+            executor.execute(() -> awaitQuietly(blocker));
+            executor.execute(() -> awaitQuietly(blocker));
+            executor.execute(() -> awaitQuietly(blocker));
+
+            // 队列满且线程满：该任务被丢弃，不抛异常、不阻塞调用线程、计入丢弃数
+            executor.execute(() -> { });
+
+            long discarded = executor.getDiscardedCount();
+            assertTrue(discarded >= 1, "queue-full task should be discarded and counted, but was " + discarded);
+        } finally {
+            executor.getThreadPoolExecutor().getQueue().clear();
+            executor.shutdown();
+        }
+    }
+
+    private static void awaitQuietly(java.util.concurrent.CountDownLatch latch) {
+        try {
+            latch.await(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Test

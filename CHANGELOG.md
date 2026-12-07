@@ -15,7 +15,9 @@
 - **`mujin-web-document`**：
   - PDF 生成引擎从 iText 7 切换到 **Apache PDFBox 3.0.3**（Apache License 2.0，可商用）。
   - 包扫描策略：删除硬编码的 `packagesToScan = ["com.mujin"]`，完全依赖 springdoc 2.7 默认行为——扫描整个 Spring 应用上下文中所有 `@RestController` / `@RequestMapping`，第三方包（如 `com.jjj.xxx`）的 Controller 自动被识别。
-  - 默认 PDF 引擎：`PDFBOX`；可通过 `mujin.document.pdf-export.font-path` 配置中文字体（TTF/OTF）。
+  - 默认 PDF 引擎：`PDFBOX`；可通过 `mujin.web.config.document.pdf-export.font-path` 配置中文字体（TTF/OTF）。
+  - 配置前缀统一为 `mujin.web.config.document`（原 `mujin.document`），与 orm / cache / security 模块的 `mujin.web.config.*` 约定保持一致。
+  - 修复 `/doc.html` 访问抛出 `NoResourceFoundException` 的问题：移除指向 swagger-ui webjar 中不存在资源的静态映射，改为重定向到 springdoc 的 `/swagger-ui/index.html`。
 - **`mujin-web-logging`**：`enabled` 字段默认改为 `false`，需显式 `mujin.logging.enabled=true` 启用（插件化原则）。
 - **`mujin-web-cache`**：`CacheManagerAutoConfiguration` 补全 `@Configuration` 注解，新增 `mujin.cache.enabled` 开关（默认 `false`）。
 - **`mujin-web-orm`**：`OrmAutoConfiguration` 补全 `@Configuration` 注解，新增 `mujin.orm.enabled` 开关（默认 `false`）。
@@ -35,11 +37,13 @@
 
 ```yaml
 mujin:
-  document:
-    enabled: true                    # 接口文档
-    pdf-export:
-      enabled: true                  # PDF 导出（依赖 mujin.document.enabled）
-      font-path: /opt/fonts/simhei.ttf  # 中文字体（可选）
+  web:
+    config:
+      document:
+        enabled: true                    # 接口文档
+        pdf-export:
+          enabled: true                  # PDF 导出（依赖 mujin.web.config.document.enabled）
+          font-path: /opt/fonts/simhei.ttf  # 中文字体（可选）
   logging:
     enabled: true                    # 操作日志
   cache:
@@ -53,9 +57,11 @@ mujin:
 
 ```yaml
 mujin:
-  document:
-    pdf-export:
-      font-path: classpath:fonts/simhei.ttf   # 或绝对路径
+  web:
+    config:
+      document:
+        pdf-export:
+          font-path: classpath:fonts/simhei.ttf   # 或绝对路径
 ```
 
 未配置时降级到 PDFBox 内置 Helvetica，中文会显示为 `?`。

@@ -7,7 +7,7 @@ import com.mujin.commons.lang.code.ErrorCodeDefinition;
  * <p>
  * 错误码段位：6001-6099。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 public enum DocumentErrorCode implements ErrorCodeDefinition {

@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 /**
  * 常用异常
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/20
  */
 @Data

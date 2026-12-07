@@ -12,6 +12,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.tags.Tag;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import java.util.Map;
  * 仅承担"模型转换"职责，不做缓存、不做编排。
  * 调用方为 {@link OpenApiParserService} 与 {@link OpenApiPathParser}。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 @SuppressWarnings("unchecked")
@@ -35,7 +36,6 @@ public class OpenApiModelMapper {
      *
      * @param tag OpenAPI 标签
      * @return ApiTag 自定义标签模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiTag convertTag(Tag tag) {
@@ -54,7 +54,6 @@ public class OpenApiModelMapper {
      *
      * @param parameter OpenAPI Parameter
      * @return ApiParameter 自定义参数模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiParameter convertParameter(Parameter parameter) {
@@ -91,7 +90,6 @@ public class OpenApiModelMapper {
      * @param requestBody OpenAPI RequestBody
      * @param openApi     OpenAPI 根实例
      * @return ApiParameter 请求体参数模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiParameter convertRequestBody(RequestBody requestBody, io.swagger.v3.oas.models.OpenAPI openApi) {
@@ -126,7 +124,6 @@ public class OpenApiModelMapper {
      * @param responses OpenAPI 响应
      * @param openApi   OpenAPI 根实例
      * @return List<ApiResponse> 响应列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<ApiResponse> convertResponses(ApiResponses responses, io.swagger.v3.oas.models.OpenAPI openApi) {
@@ -188,7 +185,6 @@ public class OpenApiModelMapper {
      * @param schema     OpenAPI Schema
      * @param allSchemas 所有 Schema 引用表
      * @return ApiModel 自定义模型
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public ApiModel convertModel(String name, Schema schema, Map<String, Schema> allSchemas) {
@@ -227,7 +223,6 @@ public class OpenApiModelMapper {
      * @param schema     OpenAPI Schema
      * @param allSchemas 所有 Schema 引用表（用于嵌套解析），允许为空
      * @return List<ApiParameter> 转换后的属性列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<ApiParameter> convertSchemaProperties(Schema schema, Map<String, Schema> allSchemas) {
@@ -283,52 +278,25 @@ public class OpenApiModelMapper {
      * OAuth flow 由调用方按需深度展开。
      *
      * @param name    安全方案名
-     * @param scheme  OpenAPI SecurityScheme（通过 Object 引用避免强耦合 io.swagger 子包）
+     * @param scheme  OpenAPI SecurityScheme
      * @return ApiSecurityScheme 安全方案 DTO
-     * @author chenglin.wu
      * @date 2026/08/16
      */
-    public com.mujin.document.model.ApiSecurityScheme convertSecurityScheme(String name, Object scheme) {
+    public com.mujin.document.model.ApiSecurityScheme convertSecurityScheme(String name, SecurityScheme scheme) {
         com.mujin.document.model.ApiSecurityScheme dto = new com.mujin.document.model.ApiSecurityScheme();
         dto.setName(name);
         if (scheme == null) {
             return dto;
         }
-        try {
-            java.lang.reflect.Method getType = scheme.getClass().getMethod("getType");
-            Object type = getType.invoke(scheme);
-            if (type != null) {
-                dto.setType(type.toString());
-            }
-        } catch (Exception ignored) {
-            // 反射失败时 type 字段保留为 null
+        // 强类型直接读取，替代原反射实现
+        if (scheme.getType() != null) {
+            dto.setType(scheme.getType().toString());
         }
-        try {
-            java.lang.reflect.Method getDesc = scheme.getClass().getMethod("getDescription");
-            Object desc = getDesc.invoke(scheme);
-            if (desc != null) {
-                dto.setDescription(desc.toString());
-            }
-        } catch (Exception ignored) {
-            // 反射失败时 description 字段保留为 null
-        }
-        try {
-            java.lang.reflect.Method getBearer = scheme.getClass().getMethod("getBearerFormat");
-            Object bearer = getBearer.invoke(scheme);
-            if (bearer != null) {
-                dto.setBearerFormat(bearer.toString());
-            }
-        } catch (Exception ignored) {
-            // 反射失败时 bearerFormat 字段保留为 null
-        }
-        try {
-            java.lang.reflect.Method getOidc = scheme.getClass().getMethod("getOpenIdConnectUrl");
-            Object oidc = getOidc.invoke(scheme);
-            if (oidc != null) {
-                dto.setOpenIdConnectUrl(oidc.toString());
-            }
-        } catch (Exception ignored) {
-            // 反射失败时 openIdConnectUrl 字段保留为 null
+        dto.setDescription(scheme.getDescription());
+        dto.setScheme(scheme.getScheme());
+        dto.setBearerFormat(scheme.getBearerFormat());
+        if (scheme.getOpenIdConnectUrl() != null) {
+            dto.setOpenIdConnectUrl(scheme.getOpenIdConnectUrl().toString());
         }
         return dto;
     }
@@ -338,7 +306,6 @@ public class OpenApiModelMapper {
      *
      * @param components OpenAPI Components
      * @return List<ApiSecurityScheme> 安全方案列表；components 为空时返回空列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<com.mujin.document.model.ApiSecurityScheme> convertSecuritySchemes(Components components) {

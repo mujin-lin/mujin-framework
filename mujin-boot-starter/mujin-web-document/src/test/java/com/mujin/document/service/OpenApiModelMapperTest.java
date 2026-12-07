@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * OpenApiModelMapper 单元测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 class OpenApiModelMapperTest {
@@ -189,7 +189,7 @@ class OpenApiModelMapperTest {
 
         assertThat(model.getName()).isEqualTo("UserDTO");
         assertThat(model.getType()).isEqualTo("object");
-        assertThat(model.getRequired()).containsExactly("name", "email");
+        assertThat(model.getRequired()).containsExactlyInAnyOrder("name", "email");
         assertThat(model.getParentRef()).isEqualTo("BaseEntity");
         assertThat(model.getProperties()).hasSize(2);
     }

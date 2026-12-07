@@ -277,7 +277,7 @@ mujin:
 | 类型 | 路径 | 说明 |
 | --- | --- | --- |
 | 注解 | `com.mujin.orm.annotations.EnableAutoFill` | 启用自动填充扫描 |
-| 注解 | `com.mujin.orm.annotations.SearchColumn` | 字段映射到列名 |
+| 注解 | `com.mujin.commons.mybatis.annotations.SearchColumn` | 字段映射到列名 |
 | 实体 | `com.mujin.orm.entity.BaseEntity` | 实体基类 |
 | 实体 | `com.mujin.orm.entity.DefaultEntity` | 默认实体（含审计） |
 | DTO | `com.mujin.orm.dto.SearchBase` | 搜索基类 |

@@ -24,7 +24,7 @@ import org.springframework.kafka.core.KafkaTemplate;
  *     <li>Spring 容器中存在 {@link KafkaTemplate} Bean（业务在 application.yml 配置了 spring.kafka.*）</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 @Configuration

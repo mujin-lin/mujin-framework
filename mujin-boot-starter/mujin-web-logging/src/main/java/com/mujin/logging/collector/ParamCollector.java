@@ -3,7 +3,6 @@ package com.mujin.logging.collector;
 import com.mujin.logging.annotations.OperationLog;
 import com.mujin.logging.model.OperationLogContext;
 import com.mujin.logging.model.OperationLogParam;
-import com.mujin.logging.serializer.ParamJsonSerializer;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -28,7 +27,7 @@ import java.util.List;
  * 方法，由 {@code OperationLogAspect} 在 {@code proceed()} 成功返回后显式调用，
  * 避免出参在 Before 阶段无法获取的问题。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public class ParamCollector implements OperationLogCollector {
@@ -65,8 +64,9 @@ public class ParamCollector implements OperationLogCollector {
                 continue;
             }
             String paramName = (parameterNames != null && parameterNames.length > i) ? parameterNames[i] : "arg" + i;
-            String paramValue = ParamJsonSerializer.toJson(arg);
-            params.add(OperationLogParam.ofIn(i, paramName, paramValue));
+            // 采集阶段暂存原始引用（不序列化），由持久化阶段在异步线程内统一脱敏序列化，
+            // 把大对象 JSON 序列化开销移出请求线程
+            params.add(OperationLogParam.ofIn(i, paramName, arg));
         }
         context.setParams(params);
     }
@@ -88,8 +88,8 @@ public class ParamCollector implements OperationLogCollector {
         if (shouldSkip(result)) {
             return;
         }
-        String paramValue = ParamJsonSerializer.toJson(result);
-        context.setResultParam(OperationLogParam.ofOut("result", paramValue));
+        // 出参同样暂存原始引用，由持久化阶段（异步线程内）统一脱敏序列化
+        context.setResultParam(OperationLogParam.ofOut("result", result));
     }
 
     /**

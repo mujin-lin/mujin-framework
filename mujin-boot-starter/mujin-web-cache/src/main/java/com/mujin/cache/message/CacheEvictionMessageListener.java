@@ -17,7 +17,7 @@ import java.util.Objects;
  * L2（Redis）不动，下次读取时从 L2 回源。
  * 本节点自己发布的消息通过 originId 过滤忽略（本地操作已完成，无需重复清除）。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-12-01
  */
 @Slf4j
@@ -31,7 +31,6 @@ public class CacheEvictionMessageListener implements MessageListener {
      *
      * @param message 消息体
      * @param pattern 订阅模式（通道订阅时为 null）
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     @Override

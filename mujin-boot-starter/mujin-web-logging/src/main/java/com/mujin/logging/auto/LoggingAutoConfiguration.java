@@ -13,6 +13,7 @@ import com.mujin.logging.persistence.FileLogStorage;
 import com.mujin.logging.persistence.LogStorage;
 import com.mujin.logging.persistence.NoOpLogStorage;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -20,7 +21,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.core.task.TaskExecutor;
-import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  *   <li>业务可通过 {@code @ConditionalOnMissingBean} 替换任一内置 collector</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Configuration
@@ -47,18 +47,21 @@ import java.util.stream.Collectors;
 public class LoggingAutoConfiguration {
 
     /**
-     * 异步写入开关：开启时启用 {@link EnableAsync} 与 {@link LoggingExecutor}
+     * 异步写入开关：{@code mujin.logging.async} 默认为 true（与 {@link LoggingProperties#isAsync()} 对齐），
+     * 缺省时装配 {@link LoggingExecutor}
+     * <p>
+     * 注意：本模块通过显式 {@code executor.execute(...)} 提交任务，不使用 {@code @EnableAsync}，
+     * 避免全局开启后业务侧裸 {@code @Async} 方法误落到日志线程池。
      */
     @Configuration
-    @ConditionalOnProperty(prefix = "mujin.logging", name = "async", matchIfMissing = false)
-    @EnableAsync
+    @ConditionalOnProperty(prefix = "mujin.logging", name = "async", matchIfMissing = true)
     public static class AsyncConfig {
 
         /**
          * 操作日志专用异步线程池
          * <p>
-         * 由 {@link OperationLogAspect} 通过 {@link ObjectProvider} 注入，
-         * 队列满时由 {@code CallerRunsPolicy} 退化为同步执行，确保不丢日志。
+         * 由 {@link OperationLogAspect} 按名注入，队列满时由丢弃策略丢弃任务（带丢弃计数告警），
+         * 绝不让请求线程同步执行存储 IO。
          *
          * @param properties 配置
          * @return TaskExecutor logging 专用线程池
@@ -168,7 +171,8 @@ public class LoggingAutoConfiguration {
      * @param properties           操作日志配置
      * @param contextCollector     上下文采集器
      * @param paramCollector       参数采集器（用于出参采集）
-     * @param taskExecutorProvider 异步执行器（async=true 时存在，否则为空）
+     * @param taskExecutorProvider 异步执行器（按 {@code loggingTaskExecutor} 名称限定，
+     *                             避免业务容器多 TaskExecutor 时歧义或误绑业务线程池）
      * @return OperationLogAspect
      */
     @Bean
@@ -176,7 +180,7 @@ public class LoggingAutoConfiguration {
                                                 LoggingProperties properties,
                                                 DefaultLogContextCollector contextCollector,
                                                 ParamCollector paramCollector,
-                                                ObjectProvider<TaskExecutor> taskExecutorProvider) {
+                                                @Qualifier("loggingTaskExecutor") ObjectProvider<TaskExecutor> taskExecutorProvider) {
         return new OperationLogAspect(logStorageProvider, properties, contextCollector, paramCollector,
                 taskExecutorProvider);
     }

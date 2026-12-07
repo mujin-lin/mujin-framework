@@ -6,7 +6,7 @@ import com.mujin.logging.db.entity.OperationLogEntity;
 /**
  * 操作日志主表 Mapper
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public interface OperationLogMapper extends BaseMapper<OperationLogEntity> {

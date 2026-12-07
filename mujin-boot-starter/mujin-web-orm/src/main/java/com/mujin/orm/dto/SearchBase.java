@@ -6,7 +6,7 @@ import com.mujin.orm.entity.BaseEntity;
 /**
  * 搜索查询的父类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 @SuppressWarnings("rawtypes")

@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 当前类转换csv文件时忽略的属性
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)

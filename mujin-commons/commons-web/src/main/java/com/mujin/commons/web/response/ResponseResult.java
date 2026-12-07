@@ -10,7 +10,7 @@ import java.io.Serializable;
 /**
  * 统一响应的数据接收类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 @Data

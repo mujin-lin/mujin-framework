@@ -6,7 +6,7 @@ package com.mujin.logging.db.schema;
  * 表结构遵循 {@code docs/logging-design.md} 第 6 节；DDL 使用 {@code CREATE TABLE IF NOT EXISTS} 幂等创建。
  * 表名由 {@code ${table-prefix}operation_log} / {@code ${table-prefix}operation_log_param} 拼接。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public final class OperationLogDdlProvider {

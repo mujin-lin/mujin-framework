@@ -6,7 +6,7 @@ import com.mujin.commons.lang.code.ErrorCodeDefinition;
 /**
  * 框架内异常
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/20
  */
 @SuppressWarnings("unused")

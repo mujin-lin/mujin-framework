@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * PdfBoxFontRegistry 单元测试
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 class PdfBoxFontRegistryTest {

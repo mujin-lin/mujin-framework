@@ -16,7 +16,7 @@ import java.util.Map;
  * 仅负责单个 PathItem 内的 HTTP 方法遍历、参数合并、请求体/响应委托，
  * DTO 映射交由 {@link OpenApiModelMapper} 完成。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
 public class OpenApiPathParser {
@@ -37,7 +37,6 @@ public class OpenApiPathParser {
      * @param pathItem OpenAPI 路径项
      * @param openApi  OpenAPI 根实例（用于嵌套 $ref 解析）
      * @return List<ApiEndpoint> 端点列表
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     public List<ApiEndpoint> parsePath(String path, PathItem pathItem, OpenAPI openApi) {
@@ -70,7 +69,6 @@ public class OpenApiPathParser {
      * @param pathItem  路径项（用于 path 级参数）
      * @param openApi   OpenAPI 根实例
      * @return ApiEndpoint 端点
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private ApiEndpoint buildEndpoint(String path,
@@ -126,7 +124,6 @@ public class OpenApiPathParser {
      *
      * @param operation OpenAPI Operation
      * @return String 推断的分组名称
-     * @author chenglin.wu
      * @date 2026/08/16
      */
     private String inferGroup(Operation operation) {

@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 请求来源打印config
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 @Data

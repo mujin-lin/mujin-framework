@@ -12,7 +12,7 @@ import java.util.Date;
 /**
  * 时间类型工具类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2021年4月22日
  */
 @SuppressWarnings("unused")

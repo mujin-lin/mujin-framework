@@ -12,7 +12,6 @@ import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.support.BeanDefinitionBuilder;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.beans.factory.support.GenericBeanDefinition;
-import org.springframework.boot.autoconfigure.cache.CacheType;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
 import org.springframework.core.env.Environment;
@@ -27,7 +26,7 @@ import java.util.Set;
 /**
  * 注册
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 public class CacheCustomizerRegistry implements ImportBeanDefinitionRegistrar, EnvironmentAware {
@@ -52,7 +51,9 @@ public class CacheCustomizerRegistry implements ImportBeanDefinitionRegistrar, E
             return;
         }
 
-        CacheType cacheType = this.environment.getProperty("spring.cache.type", CacheType.class, CacheType.SIMPLE);
+        // 缓存管理器类型：新前缀 mujin.web.config.cache.type 优先，旧 spring.cache.type 兼容兜底，默认 SIMPLE
+        CacheManagerEnum cacheType = this.environment.getProperty("mujin.web.config.cache.type", CacheManagerEnum.class,
+                this.environment.getProperty("spring.cache.type", CacheManagerEnum.class, CacheManagerEnum.SIMPLE));
 
         boolean allowRuntimeCreation = (boolean) annotationAttributes.get("allowRuntimeCreation");
         CacheManagerEnum annotationCacheType = (CacheManagerEnum) annotationAttributes.get("cacheType");
@@ -62,15 +63,15 @@ public class CacheCustomizerRegistry implements ImportBeanDefinitionRegistrar, E
         // REDIS：L2 customizer；SIMPLE：SimpleLocalCacheManager；TWO_LEVEL：TwoLevelCacheManager + L2 customizer
         Set<CacheManagerEnum> modes = EnumSet.noneOf(CacheManagerEnum.class);
         boolean twoLevelEnabled = CacheManagerEnum.TWO_LEVEL.equals(annotationCacheType);
-        if (CacheType.REDIS.equals(cacheType) || twoLevelEnabled) {
+        if (CacheManagerEnum.REDIS.equals(cacheType) || twoLevelEnabled) {
             modes.add(CacheManagerEnum.REDIS);
         }
-        if (!twoLevelEnabled && (CacheType.SIMPLE.equals(cacheType) || CacheManagerEnum.SIMPLE.equals(annotationCacheType) || CacheManagerEnum.MIX.equals(annotationCacheType))) {
+        if (!twoLevelEnabled && (CacheManagerEnum.SIMPLE.equals(cacheType) || CacheManagerEnum.SIMPLE.equals(annotationCacheType) || CacheManagerEnum.MIX.equals(annotationCacheType))) {
             modes.add(CacheManagerEnum.SIMPLE);
         }
         if (twoLevelEnabled) {
             modes.add(CacheManagerEnum.TWO_LEVEL);
-            // 注册启用标记：使 CacheManagerAutoConfiguration 在 spring.cache.type 非 REDIS 时也创建 L2 RedisCacheManager
+            // 注册启用标记：使 CacheManagerAutoConfiguration 在 cache type 非 REDIS 时也创建 L2 RedisCacheManager
             GenericBeanDefinition enabledMarker = (GenericBeanDefinition) BeanDefinitionBuilder
                     .genericBeanDefinition(TwoLevelCacheEnabledMarker.class)
                     .setRole(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -97,7 +98,6 @@ public class CacheCustomizerRegistry implements ImportBeanDefinitionRegistrar, E
      *
      * @param annotationAttributes 当前注解信息
      * @return String
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     private String[] getBasePackages(String annotationClassName, Map<String, Object> annotationAttributes) {

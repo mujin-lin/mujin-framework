@@ -30,7 +30,7 @@ import java.sql.Statement;
  *     <li>未配置：从 Spring 容器获取默认 DataSource</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public class OperationLogSchemaInitializer implements ApplicationRunner {

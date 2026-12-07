@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * API 文档完整模型（用于 PDF 导出）
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/12
  */
 @Data

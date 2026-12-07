@@ -45,7 +45,7 @@ import javax.sql.DataSource;
  *         业务侧无需任何额外配置</li>
  * </ul>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 @Configuration
@@ -60,14 +60,16 @@ public class LoggingDbAutoConfiguration {
      *
      * @param logMapper    主表 Mapper
      * @param paramMapper  参数表 Mapper
+     * @param properties   操作日志配置（读取 db.table-prefix 拼接参数表名）
      * @return DbLogStorage
      */
     @Bean
     @ConditionalOnMissingBean(LogStorage.class)
     @ConditionalOnBean({OperationLogMapper.class, OperationLogParamMapper.class})
     public DbLogStorage dbLogStorage(OperationLogMapper logMapper,
-                                     OperationLogParamMapper paramMapper) {
-        return new DbLogStorage(logMapper, paramMapper);
+                                     OperationLogParamMapper paramMapper,
+                                     LoggingProperties properties) {
+        return new DbLogStorage(logMapper, paramMapper, properties.getDb().getTablePrefix());
     }
 
     /**

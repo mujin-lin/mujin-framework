@@ -33,6 +33,11 @@
             <groupId>com.mujin.commons</groupId>
             <artifactId>commons-lang</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- hibernate-validator 校验框架 -->
         <dependency>
             <groupId>org.hibernate.validator</groupId>

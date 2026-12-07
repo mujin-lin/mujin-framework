@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 使用加密解密的manager
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 @Data

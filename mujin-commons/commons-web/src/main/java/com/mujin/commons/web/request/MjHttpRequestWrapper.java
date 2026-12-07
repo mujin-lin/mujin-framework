@@ -10,6 +10,7 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
+import lombok.Getter;
 import org.apache.tomcat.util.http.FastHttpDateFormat;
 import org.springframework.util.StreamUtils;
 
@@ -17,28 +18,56 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
  * 请求对象的封装
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/11/23
  */
 public class MjHttpRequestWrapper extends HttpServletRequestWrapper {
+
     /**
-     * 请求体
+     * 默认 body 缓存阈值：10MB（超过该大小的请求不缓存 body，避免大文件/大报文撑爆堆内存）
+     */
+    public static final int DEFAULT_MAX_CACHED_BODY_SIZE = 10 * 1024 * 1024;
+
+    /**
+     * 请求体（{@link #bodyCached} 为 false 时为 null）
      */
     private final byte[] body;
+    /**
+     * 是否已缓存 body（超阈值请求不缓存，getInputStream 透传原始流）
+     * -- GETTER --
+     *  body 是否已缓存（false 表示请求超过缓存阈值，可重复读能力不可用）
+     *
+     */
+    @Getter
+    private final boolean bodyCached;
     /**
      * 请求头
      */
     private final Map<String, List<String>> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     public MjHttpRequestWrapper(HttpServletRequest request) throws IOException {
+        this(request, DEFAULT_MAX_CACHED_BODY_SIZE);
+    }
+
+    public MjHttpRequestWrapper(HttpServletRequest request, int maxCachedBodySize) throws IOException {
         super(request);
-        body = StreamUtils.copyToByteArray(request.getInputStream());
+        long contentLength = request.getContentLengthLong();
+        // 已知长度超阈值或长度未知（chunked 流式上传，长度不可信）均不缓存：
+        // 防止大报文撑爆堆内存；可重复读能力降级，但业务通过透流的原始流读取不受影响
+        if (contentLength < 0 || contentLength > maxCachedBodySize) {
+            this.body = null;
+            this.bodyCached = false;
+        } else {
+            this.body = StreamUtils.copyToByteArray(request.getInputStream());
+            this.bodyCached = true;
+        }
         this.initHeader(request);
 
     }
@@ -69,12 +98,15 @@ public class MjHttpRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * 获取 body 字符串形式
+     * 获取 body 字符串形式（未缓存 body 的超大请求返回空串）
      *
      * @return String
      * @date 2025/11/23
      */
     public String getBodyJsonStr() {
+        if (!this.bodyCached) {
+            return StrUtil.EMPTY;
+        }
         return new String(this.body, StandardCharsets.UTF_8);
     }
 
@@ -173,16 +205,27 @@ public class MjHttpRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * 返回请求内容字节流
+     * 返回请求内容字节流：已缓存 body 时返回可重复读流（符合 Servlet 规范的
+     * isFinished/isReady 语义）；未缓存（超阈值）时透传原始流
      *
      * @return ServletInputStream
      */
     @Override
     public ServletInputStream getInputStream() {
+        if (!this.bodyCached) {
+            try {
+                return super.getInputStream();
+            } catch (IOException e) {
+                // 保持与缓存模式一致的无受检异常签名
+                throw new UncheckedIOException(e);
+            }
+        }
 
         return new ServletInputStream() {
 
             private ByteArrayInputStream buffer = new ByteArrayInputStream(body);
+
+            private boolean closed = false;
 
 
             @Override
@@ -192,12 +235,13 @@ public class MjHttpRequestWrapper extends HttpServletRequestWrapper {
 
             @Override
             public boolean isFinished() {
-                return false;
+                return this.closed || this.buffer.available() == 0;
             }
 
             @Override
             public boolean isReady() {
-                return false;
+                // 阻塞式流，始终就绪（原实现恒返回 false 违反 Servlet 规范）
+                return true;
             }
 
             @Override
@@ -208,6 +252,7 @@ public class MjHttpRequestWrapper extends HttpServletRequestWrapper {
             @Override
             public void close() throws IOException {
                 super.close();
+                this.closed = true;
                 this.buffer.close();
                 this.buffer = null;
             }

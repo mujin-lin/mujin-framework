@@ -7,10 +7,12 @@ import com.mujin.logging.db.mapper.OperationLogParamMapper;
 import com.mujin.logging.model.OperationLogContext;
 import com.mujin.logging.model.OperationLogParam;
 import com.mujin.logging.persistence.LogStorage;
+import com.mujin.logging.serializer.ParamJsonSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,12 +26,17 @@ import java.util.List;
  *     <li>任何异常仅打 warn，不抛出（不污染业务主流程）</li>
  * </ol>
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/09
  */
 public class DbLogStorage implements LogStorage {
 
     private static final Logger LOG = LoggerFactory.getLogger(DbLogStorage.class);
+
+    /**
+     * 参数表名默认前缀（与 {@code mujin.logging.db.table-prefix} 默认值一致）
+     */
+    private static final String DEFAULT_TABLE_PREFIX = "mujin_";
 
     /**
      * 操作日志主表 Mapper
@@ -41,9 +48,19 @@ public class DbLogStorage implements LogStorage {
      */
     private final OperationLogParamMapper paramMapper;
 
+    /**
+     * 参数表名（含前缀，如 mujin_operation_log_param）
+     */
+    private final String paramTableName;
+
     public DbLogStorage(OperationLogMapper logMapper, OperationLogParamMapper paramMapper) {
+        this(logMapper, paramMapper, DEFAULT_TABLE_PREFIX);
+    }
+
+    public DbLogStorage(OperationLogMapper logMapper, OperationLogParamMapper paramMapper, String tablePrefix) {
         this.logMapper = logMapper;
         this.paramMapper = paramMapper;
+        this.paramTableName = tablePrefix + "operation_log_param";
     }
 
     @Override
@@ -59,13 +76,18 @@ public class DbLogStorage implements LogStorage {
         }
 
         List<OperationLogParam> params = context.getParams();
+        List<OperationLogParamEntity> paramEntities = new ArrayList<>();
         if (params != null && !params.isEmpty()) {
             for (OperationLogParam param : params) {
-                paramMapper.insert(toParamEntity(logId, param));
+                paramEntities.add(toParamEntity(logId, param));
             }
         }
         if (context.getResultParam() != null) {
-            paramMapper.insert(toParamEntity(logId, context.getResultParam()));
+            paramEntities.add(toParamEntity(logId, context.getResultParam()));
+        }
+        // 单条多 VALUES 批量插入参数表（替代原逐条 insert 的 N+1 写入）
+        if (!paramEntities.isEmpty()) {
+            paramMapper.insertBatch(this.paramTableName, paramEntities);
         }
     }
 
@@ -109,7 +131,7 @@ public class DbLogStorage implements LogStorage {
         entity.setParamType(param.getParamType());
         entity.setParamIndex(param.getParamIndex());
         entity.setParamName(param.getParamName());
-        entity.setParamValue(param.getParamValue());
+        entity.setParamValue(ParamJsonSerializer.resolveValue(param.getParamValue()));
         return entity;
     }
 }

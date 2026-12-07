@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 跨域配置的类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2023/12/6
  */
 @Data

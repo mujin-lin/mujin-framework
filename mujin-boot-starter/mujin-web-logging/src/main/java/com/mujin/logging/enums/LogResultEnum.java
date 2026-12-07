@@ -5,7 +5,7 @@ import lombok.Getter;
 /**
  * 操作日志执行结果
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Getter

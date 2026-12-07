@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 /**
  * 操作日志参数项（入参/出参 通用）
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Data
@@ -31,9 +31,11 @@ public class OperationLogParam {
     private String paramName;
 
     /**
-     * 参数值（JSON 或字符串）
+     * 参数值：采集阶段暂存原始引用（Object），由持久化阶段（异步线程内）通过
+     * {@code ParamJsonSerializer.resolveValue} 统一脱敏序列化为字符串，把序列化开销移出请求线程；
+     * 兼容直接赋值 JSON 字符串的场景（resolveValue 对 String 幂等）
      */
-    private String paramValue;
+    private Object paramValue;
 
     /**
      * 快捷构造：入参
@@ -43,7 +45,7 @@ public class OperationLogParam {
      * @param value 参数值
      * @return OperationLogParam
      */
-    public static OperationLogParam ofIn(int index, String name, String value) {
+    public static OperationLogParam ofIn(int index, String name, Object value) {
         return new OperationLogParam("IN", index, name, value);
     }
 
@@ -54,7 +56,7 @@ public class OperationLogParam {
      * @param value 参数值
      * @return OperationLogParam
      */
-    public static OperationLogParam ofOut(String name, String value) {
+    public static OperationLogParam ofOut(String name, Object value) {
         return new OperationLogParam("OUT", 0, name, value);
     }
 }

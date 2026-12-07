@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * web 统一响应对象
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 @Data

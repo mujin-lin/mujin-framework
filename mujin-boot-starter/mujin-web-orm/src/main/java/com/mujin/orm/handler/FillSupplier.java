@@ -6,7 +6,7 @@ import com.mujin.orm.dto.AutoFillDto;
 /**
  * 获取自动填充的数据，由用户手动定义
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 @FunctionalInterface

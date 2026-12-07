@@ -19,7 +19,7 @@ import java.util.Objects;
 /**
  * HttpServletRequest请求header对应的handler
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 @SuppressWarnings("unchecked")

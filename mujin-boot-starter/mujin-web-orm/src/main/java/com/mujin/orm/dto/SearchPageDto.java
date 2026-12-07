@@ -9,7 +9,7 @@ import lombok.EqualsAndHashCode;
 /**
  * 利用其他类做查询搜索模板的分页查询类，返回结果也可以是其他类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27
  */
 @Data

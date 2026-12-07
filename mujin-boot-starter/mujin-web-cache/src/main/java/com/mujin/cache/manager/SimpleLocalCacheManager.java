@@ -2,7 +2,7 @@ package com.mujin.cache.manager;
 
 import cn.hutool.core.util.StrUtil;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.mujin.cache.properties.CaffeineCacheProperties;
+import com.mujin.cache.properties.MujinCacheProperties;
 import lombok.NonNull;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.Cache;
@@ -26,17 +26,17 @@ import java.util.Set;
  * {@code @Cacheable(cacheNames = "xxx")} / {@code @CacheEvict(cacheNames = "xxx")}
  * 注解即可自动读写并删除对应缓存空间。
  * <p>
- * 默认过期时间可通过 {@code spring.cache.caffeine.time-to-live} 配置（未配置默认 900 秒）。
+ * 默认过期时间可通过 {@code mujin.web.config.cache.caffeine.time-to-live} 配置（未配置默认 900 秒）。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 public class SimpleLocalCacheManager extends AbstractCacheManager implements EnvironmentAware {
 
     /**
-     * 运行时动态创建缓存时的默认过期时间（未配置 spring.cache.caffeine.time-to-live 时使用）
+     * 运行时动态创建缓存时的默认过期时间（未配置 mujin.web.config.cache.caffeine.time-to-live 时使用）
      */
-    private static final Duration DEFAULT_EXPIRE = Duration.ofSeconds(900L);
+    private static final Duration DEFAULT_EXPIRE = Duration.ofMinutes(3L);
 
     private final Set<CaffeineCache> caches;
 
@@ -48,9 +48,9 @@ public class SimpleLocalCacheManager extends AbstractCacheManager implements Env
     private Environment environment;
 
     /**
-     * Caffeine 本地缓存配置（由容器按类型注入，缺失时使用默认值）
+     * 缓存配置（由容器按类型注入，缺失时使用默认值；取 Caffeine 段）
      */
-    private final CaffeineCacheProperties caffeineCacheProperties;
+    private final MujinCacheProperties cacheProperties;
 
 
     /**
@@ -59,17 +59,16 @@ public class SimpleLocalCacheManager extends AbstractCacheManager implements Env
      * 可选依赖通过 {@link ObjectProvider} 由容器按类型解析（容器无对应 Bean 时为 null），
      * 不依赖 bean 定义的 autowireMode（ClassPathBeanDefinitionScanner 注册时 applyDefaults 会将其重置）。
      *
-     * @param caches                         预置的本地缓存
-     * @param allowRuntimeCacheCreation      是否允许运行时创建未预置的缓存
-     * @param caffeineCachePropertiesProvider Caffeine 配置提供者
-     * @author chenglin.wu
+     * @param caches                    预置的本地缓存
+     * @param allowRuntimeCacheCreation 是否允许运行时创建未预置的缓存
+     * @param cachePropertiesProvider   缓存配置提供者
      * @date 2026-12-01
      */
     public SimpleLocalCacheManager(Set<CaffeineCache> caches, boolean allowRuntimeCacheCreation,
-                                   ObjectProvider<CaffeineCacheProperties> caffeineCachePropertiesProvider) {
+                                   ObjectProvider<MujinCacheProperties> cachePropertiesProvider) {
         this.caches = caches;
         this.allowRuntimeCacheCreation = allowRuntimeCacheCreation;
-        this.caffeineCacheProperties = caffeineCachePropertiesProvider.getIfAvailable();
+        this.cacheProperties = cachePropertiesProvider.getIfAvailable();
     }
 
     @Override
@@ -96,40 +95,36 @@ public class SimpleLocalCacheManager extends AbstractCacheManager implements Env
      *
      * @param cache 预置缓存（按缓存名单独配置了过期时间）
      * @return CaffeineCache 带前缀的缓存
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private CaffeineCache wrapWithPrefix(CaffeineCache cache) {
         return new PrefixedCaffeineCache(cache.getName(), cache.getNativeCache(),
-                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.caffeineCacheProperties));
+                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.cacheProperties));
     }
 
     /**
-     * 运行时创建缓存（默认过期时间：spring.cache.caffeine.time-to-live，未配置 900 秒）
+     * 运行时创建缓存（默认过期时间：mujin.web.config.cache.caffeine.time-to-live，未配置 3 分钟）
      *
      * @param name 缓存名
      * @return Cache
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     private Cache runtimeCreateCache(String name) {
-        Duration expire = Objects.requireNonNullElse(
-                Objects.isNull(this.caffeineCacheProperties) ? null : this.caffeineCacheProperties.getTimeToLive(),
-                DEFAULT_EXPIRE);
+        Duration expire = Objects.nonNull(this.cacheProperties)
+                ? this.cacheProperties.resolveCaffeineTimeToLive() : DEFAULT_EXPIRE;
         return new PrefixedCaffeineCache(name,
                 Caffeine.newBuilder().expireAfterWrite(expire).<Object, Object>build(),
-                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.caffeineCacheProperties));
+                this.resolveKeyPrefix(), PrefixedCaffeineCache.resolveAllowNullValues(this.cacheProperties));
     }
 
     /**
      * 解析命名空间基础前缀（配置优先，默认 cache:${spring.application.name}:）
      *
      * @return String 以 {@code :} 结尾的前缀
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private String resolveKeyPrefix() {
-        String configured = Objects.isNull(this.caffeineCacheProperties) ? null : this.caffeineCacheProperties.getKeyPrefix();
+        String configured = Objects.isNull(this.cacheProperties) ? null : this.cacheProperties.resolveCaffeineKeyPrefix();
         String applicationName = Objects.isNull(this.environment) ? "" : this.environment.getProperty("spring.application.name", "");
         return PrefixedCaffeineCache.resolveBasePrefix(configured, applicationName);
     }

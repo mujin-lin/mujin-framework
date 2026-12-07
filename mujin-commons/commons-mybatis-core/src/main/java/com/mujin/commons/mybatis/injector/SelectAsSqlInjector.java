@@ -15,7 +15,7 @@ import java.util.List;
  * selectOneAs / selectPageAs 由 SelectAsMapper 的 default 方法委托 selectListAs 实现，
  * 查询结果由 {@code SelectAsInterceptor} 在运行时映射为 clazz 参数指定的类型。
  *
- * @author wuchenglin
+ * @author mujin
  * @date 2026-11-30
  */
 public class SelectAsSqlInjector extends DefaultSqlInjector {
@@ -27,7 +27,6 @@ public class SelectAsSqlInjector extends DefaultSqlInjector {
      * @param mapperClass   mapper 接口
      * @param tableInfo     表信息
      * @return List&lt;AbstractMethod&gt; 注入方法列表
-     * @author wuchenglin
      * @date 2026-11-30
      */
     @Override

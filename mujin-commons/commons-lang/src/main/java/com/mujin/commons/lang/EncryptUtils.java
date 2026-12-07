@@ -15,7 +15,7 @@ import java.util.Base64;
 /**
  * 加密解密工具类
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2021/4/22
  */
 @SuppressWarnings("unused")

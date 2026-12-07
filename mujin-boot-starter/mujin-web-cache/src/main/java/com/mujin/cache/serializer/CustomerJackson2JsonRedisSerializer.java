@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
  * 序列化为字面量 {@code null}，反序列化时还原为哨兵实例（运行时反射获取，
  * 不同 Spring Data Redis 版本该类的可见性有差异），交由 RedisCache 转换为 null。
  *
- * @author chenglin.wu
+ * @author mujin
  */
 @Slf4j
 @SuppressWarnings("unused")
@@ -87,7 +87,6 @@ public class CustomerJackson2JsonRedisSerializer<T> implements RedisSerializer<T
      * 运行时反射获取 Spring Data Redis 的 null 值哨兵实例
      *
      * @return Object 哨兵实例，获取失败时返回 null
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private static Object resolveNullValueSentinel() {
@@ -105,7 +104,6 @@ public class CustomerJackson2JsonRedisSerializer<T> implements RedisSerializer<T
      *
      * @param value 待序列化对象
      * @return boolean true 表示是哨兵
-     * @author chenglin.wu
      * @date 2026-12-01
      */
     private static boolean isNullValueSentinel(Object value) {

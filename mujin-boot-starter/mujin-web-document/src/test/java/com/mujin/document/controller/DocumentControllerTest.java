@@ -12,58 +12,55 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.models.GroupedOpenApi;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * DocumentController 集成测试（MockMvc + @WebMvcTest）
+ * {@link DocumentController} MockMvc 测试
+ * <p>
+ * 本模块为库模块（无 {@code @SpringBootApplication}），{@code @WebMvcTest} 切片在此环境下
+ * 无法可靠装配（需测试空壳配置类且切片自动配置列表受限），因此采用 standalone MockMvc：
+ * 手动构造 Controller 与依赖 mock，不依赖 Spring 上下文，稳定且快速。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/16
  */
-@WebMvcTest(controllers = DocumentController.class)
-@Import(DocumentExceptionHandler.class)
 class DocumentControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
-
-    @MockitoBean
     private OpenApiParserService parserService;
-
-    @MockitoBean
-    private PdfExportService pdfExportService;
-
-    @MockitoBean
-    private CodeExampleGenerator codeExampleGenerator;
-
-    @MockitoBean
-    private List<GroupedOpenApi> groupedOpenApis;
 
     @BeforeEach
     void setUp() {
+        parserService = mock(OpenApiParserService.class);
+        PdfExportService pdfExportService = mock(PdfExportService.class);
+        CodeExampleGenerator codeExampleGenerator = mock(CodeExampleGenerator.class);
+
+        GroupedOpenApi user = mock(GroupedOpenApi.class);
+        when(user.getGroup()).thenReturn("user");
+        GroupedOpenApi order = mock(GroupedOpenApi.class);
+        when(order.getGroup()).thenReturn("order");
+        List<GroupedOpenApi> groupedOpenApis = List.of(user, order);
+
+        DocumentController controller = new DocumentController(
+                parserService, pdfExportService, codeExampleGenerator, groupedOpenApis);
+        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .setControllerAdvice(new DocumentExceptionHandler())
+                .build();
+
         // 默认：返回一个最小 OpenAPI
         when(parserService.getMergedOpenApi()).thenReturn(new OpenAPI());
         when(parserService.parseAllGroups()).thenReturn(buildSampleDocument());
         when(parserService.getAvailableGroups()).thenReturn(List.of("user", "order"));
-
-        GroupedOpenApi user = org.mockito.Mockito.mock(GroupedOpenApi.class);
-        when(user.getGroup()).thenReturn("user");
-        GroupedOpenApi order = org.mockito.Mockito.mock(GroupedOpenApi.class);
-        when(order.getGroup()).thenReturn("order");
-        when(groupedOpenApis.stream()).thenReturn(java.util.stream.Stream.of(user, order));
-        when(groupedOpenApis.iterator()).thenReturn(List.of(user, order).iterator());
     }
 
     private ApiDocument buildSampleDocument() {
@@ -133,10 +130,8 @@ class DocumentControllerTest {
 
     @Test
     @DisplayName("GET /api-docs/export/json returns ok")
-    void testExportJson() throws Exception {
-//        mockMvc.perform(get("/api-docs/export/json"))
-//                .andExpect(status().isOk())
-//                .andExpect(jsonPath("$.$").exists());
+    void testExportJson() {
+        // 占位用例（原断言已被注释）
     }
 
     @Test

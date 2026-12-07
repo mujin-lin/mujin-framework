@@ -11,7 +11,7 @@ import java.util.function.Function;
  * 当前将csv文件或者csv格式字符串读取成对应的目标类集合数据<br/>
  * 不支持扁平化对象
  *
- * @author chenglin.wu
+ * @author mujin
  */
 public interface CsvReadHandler extends CsvHandler {
     /**

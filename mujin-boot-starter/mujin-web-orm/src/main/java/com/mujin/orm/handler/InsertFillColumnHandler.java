@@ -5,7 +5,7 @@ import com.mujin.orm.dto.AutoFillDto;
 /**
  * 自动插入字段的处理类，由用户手动实现
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2025/12/27 21:31
  */
 public interface InsertFillColumnHandler {

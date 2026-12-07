@@ -11,7 +11,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
  * 多个 collector 由 {@code DefaultLogContextCollector} 串联执行，
  * 任一 collector 抛异常不应影响其它 collector 与主流程。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 public interface OperationLogCollector {

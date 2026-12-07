@@ -10,7 +10,7 @@ import java.util.Objects;
 /**
  * 处理header的顶层接口
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/05/06
  */
 public interface RequestDealHandler {
@@ -21,7 +21,6 @@ public interface RequestDealHandler {
      * @param requestInstance the request
      * @param specifyHeader   the specifyHeader
      * @return String
-     * @author chenglin.wu
      * @date 2026/05/06
      */
     <T> String getSpecifyHeader(RequestInstance<T> requestInstance, String specifyHeader);
@@ -31,7 +30,6 @@ public interface RequestDealHandler {
      *
      * @param requestInstance the request
      * @return MultiValueMap<String, String>
-     * @author chenglin.wu
      * @date 2026/05/06
      */
     <T> MultiValueMap<String, String> getAllHeaders(RequestInstance<T> requestInstance);
@@ -42,7 +40,6 @@ public interface RequestDealHandler {
      *
      * @param tRequestInstance the tRequestInstance
      * @return String
-     * @author chenglin.wu
      * @date 2026/05/06
      */
     <T> String getIp(RequestInstance<T> tRequestInstance);

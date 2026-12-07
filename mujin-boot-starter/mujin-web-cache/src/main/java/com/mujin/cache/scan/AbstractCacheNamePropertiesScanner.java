@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026-05-01
  */
 @Slf4j
@@ -77,7 +77,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      *
      * @param basePackage 扫描包
      * @return Set<BeanDefinition>
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     @Override
@@ -91,7 +90,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 能够扫描构造 Bean 的 filter
      *
      * @return Set<TypeFilter>
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected abstract Set<TypeFilter> initIncludeFilter();
@@ -100,7 +98,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 不能够扫描构造 Bean 的 filter
      *
      * @return Set<TypeFilter>
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected abstract Set<TypeFilter> initExcludeFilter();
@@ -110,7 +107,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      *
      * @param resources 扫描到的类资源路径
      * @return Set<BeanDefinition>
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected abstract Set<BeanDefinition> doScanCandidateComponents(Resource[] resources);
@@ -119,7 +115,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 获取类资源解析器
      *
      * @return ResourcePatternResolver
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected ResourcePatternResolver getPatternResolver() {
@@ -130,7 +125,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 是否允许在未找到缓存名时创建默认的缓存
      *
      * @return boolean
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected boolean isAllowRuntimeCreation() {
@@ -141,7 +135,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 是否忽略类格式化异常
      *
      * @return boolean
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected boolean isShouldIgnoreClassFormatException() {
@@ -152,7 +145,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      * 获取类加载器
      *
      * @return ClassLoader
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected ClassLoader getClassLoader() {
@@ -164,7 +156,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      *
      * @param basePackage 基础包信息
      * @return Resource 扫描到的class文件信息
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     protected Resource[] doScanResources(String basePackage) throws IOException {
@@ -178,7 +169,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
      *
      * @param basePackage 扫描的包信息
      * @return Resource
-     * @author chenglin.wu
      * @date 2026-05-01
      */
     private Resource[] scanResources(String basePackage) {
@@ -228,7 +218,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
          * @param metadataReader        class 数据读取
          * @param metadataReaderFactory 元数据工厂
          * @return boolean
-         * @author chenglin.wu
          * @date 2026-05-01
          */
         private boolean include(MetadataReader metadataReader, MetadataReaderFactory metadataReaderFactory) {
@@ -267,7 +256,6 @@ public abstract class AbstractCacheNamePropertiesScanner extends ClassPathBeanDe
          *
          * @param clazz 目标接口的实现类
          * @return boolean
-         * @author chenglin.wu
          * @date 2026-05-01
          */
         private boolean hasPublicNoArgsConstructor(Class<?> clazz) {

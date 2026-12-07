@@ -10,7 +10,7 @@ import java.io.IOException;
  * <p>
  * 提供文本绘制、截断、清洗、字体度量等通用方法。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/17
  */
 @SuppressWarnings("unused")

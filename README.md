@@ -42,9 +42,9 @@
 | --- | --- | --- |
 | `mujin-web-boot-starter` | ✅ | （无开关） |
 | `mujin-web-model` | ✅ | （无开关） |
-| `mujin-web-document` | ❌ | `mujin.document.enabled=true` |
+| `mujin-web-document` | ❌ | `mujin.web.config.document.enabled=true` |
 | `mujin-web-logging` | ❌ | `mujin.logging.enabled=true` |
-| `mujin-web-cache` | ❌ | `mujin.cache.enabled=true` |
+| `mujin-web-cache` | ❌ | `mujin.web.config.cache.enabled=true` |
 | `mujin-web-orm` | ❌ | `mujin.orm.enabled=true` |
 | `mujin-web-security` | ❌ | `mujin.web.config.request.security.validator-enable=true` |
 
@@ -288,7 +288,7 @@ public class OrderController {
 |----------|----|------|
 | `mujin.web.config.commons` | `CommonsProperties` | 加密/登录管理器类型（`DEFAULT` / `REDIS`） |
 | `mujin.web.config.cors` | `CorsConfigProperties` | CORS 跨域配置（路径、origin、headers、methods、maxAge） |
-| `mujin.web.config.request` | `RequestInfoPrintProperties` | 请求信息打印开关（uri/ip/os/source/browser/param/body） |
+| `mujin.web.config.request` | `RequestInfoPrintProperties` | 请求信息打印开关（uri/ip/os/source/browser/param/body），由内置 `RequestInfoPrintFilter` 消费 |
 
 #### 引入依赖
 
@@ -725,29 +725,31 @@ public class OrderCreateReq {
 
 ```yaml
 mujin:
-  document:
-    enabled: true                       # 启用接口文档（默认 false）
-    title: "业务系统 API 文档"
-    version: "1.0.0"
-    description: "基于 OpenAPI 3.0 自动生成"
+  web:
+    config:
+      document:
+        enabled: true                       # 启用接口文档（默认 false）
+        title: "业务系统 API 文档"
+        version: "1.0.0"
+        description: "基于 OpenAPI 3.0 自动生成"
 
-    swagger-ui:
-      path: /doc.html                   # Swagger UI 路径
-      enabled: true
+        swagger-ui:
+          path: /doc.html                   # Swagger UI 路径
+          enabled: true
 
-    pdf-export:
-      enabled: true                     # 启用 PDF 导出（默认 false）
-      engine: PDFBOX                    # PDF 生成引擎（当前仅 PDFBOX）
-      font-path: /opt/fonts/simhei.ttf  # 中文字体 TTF/OTF（可选）
-      page-size: A4                     # A4 / LETTER
-      include-examples: true            # PDF 是否包含调用示例
-      include-models: true              # PDF 是否包含数据模型
+        pdf-export:
+          enabled: true                     # 启用 PDF 导出（默认 false）
+          engine: PDFBOX                    # PDF 生成引擎（当前仅 PDFBOX）
+          font-path: /opt/fonts/simhei.ttf  # 中文字体 TTF/OTF（可选）
+          page-size: A4                     # A4 / LETTER
+          include-examples: true            # PDF 是否包含调用示例
+          include-models: true              # PDF 是否包含数据模型
 ```
 
 #### 关键特性
 
 - **零配置扫描**：springdoc 2.7 默认扫描整个 Spring 应用上下文中所有 `@RestController` / `@RequestMapping`，第三方包（如 `com.jjj.xxx`）的 Controller **自动被识别**，无需配置 `packagesToScan`。
-- **分组支持**：可选地在 `application.yml` 配置 `mujin.document.groups[]` 进行多模块分组。
+- **分组支持**：可选地在 `application.yml` 配置 `mujin.web.config.document.groups[]` 进行多模块分组。
 - **REST 接口**：模块自动注册以下控制器（无需业务方编写）：
 
 | 接口 | 方法 | 说明 |
@@ -782,9 +784,11 @@ PDF 默认使用 PDFBox 内置 Helvetica，**不支持中文**。需提供 TTF �
 
 ```yaml
 mujin:
-  document:
-    pdf-export:
-      font-path: classpath:fonts/simhei.ttf
+  web:
+    config:
+      document:
+        pdf-export:
+          font-path: classpath:fonts/simhei.ttf
 ```
 
 或者绝对路径 `font-path: /usr/share/fonts/simhei.ttf`。字体未找到时自动降级到 Helvetica（中文显示 `?`）。
@@ -869,6 +873,19 @@ mujin:
         optimistic-locker: false
         block-attack-inner: false
         enable-auto-fill: true
+      # 接口文档（mujin-web-document，需显式启用）
+      document:
+        enabled: true                        # ⚠️ 默认 false
+        title: "业务系统 API 文档"
+        version: "1.0.0"
+        swagger-ui:
+          path: /doc.html
+          enabled: true
+        pdf-export:
+          enabled: true                      # ⚠️ 默认 false
+          engine: PDFBOX
+          font-path: /opt/fonts/simhei.ttf   # 中文字体（可选）
+          page-size: A4
 
   # ===== 操作日志（mujin-web-logging，需显式启用）=====
   logging:
@@ -898,20 +915,6 @@ mujin:
   # ===== ORM 增强（mujin-web-orm，需显式启用）=====
   orm:
     enabled: true                        # ⚠️ 默认 false
-
-  # ===== 接口文档（mujin-web-document，需显式启用）=====
-  document:
-    enabled: true                        # ⚠️ 默认 false
-    title: "业务系统 API 文档"
-    version: "1.0.0"
-    swagger-ui:
-      path: /doc.html
-      enabled: true
-    pdf-export:
-      enabled: true                      # ⚠️ 默认 false
-      engine: PDFBOX
-      font-path: /opt/fonts/simhei.ttf   # 中文字体（可选）
-      page-size: A4
 ```
 
 启动类：
@@ -955,7 +958,7 @@ public class Application {
 注册时指定 order：`registry.add(myValidator, 100)`，order 越小越先执行。
 
 **Q7：mujin-web-document 引入后，为什么 `/v3/api-docs` 是空的？**  
-需在 `application.yml` 设置 `mujin.document.enabled=true`。`mujin-web-document` 默认关闭——这是插件化原则，不开启就不会注入 `OpenAPI` Bean。
+需在 `application.yml` 设置 `mujin.web.config.document.enabled=true`。`mujin-web-document` 默认关闭——这是插件化原则，不开启就不会注入 `OpenAPI` Bean。
 
 **Q8：如何替换框架默认的 collector / LogStorage？**  
 实现对应接口后声明为 Spring Bean，框架通过 `@ConditionalOnMissingBean` 自动让位。
@@ -964,7 +967,7 @@ public class Application {
 会。`mujin-web-document` 完全依赖 springdoc 2.7 的默认行为——扫描整个 Spring 应用上下文中所有 `@RestController` / `@RequestMapping`，无需配置 `packagesToScan`。springdoc 默认在 `/v3/api-docs` 暴露合并后的 OpenAPI，PDF 导出也会包含第三方接口。
 
 **Q10：PDF 导出时中文显示为 `?`，如何修复？**  
-PDFBox 内置 Helvetica 不支持中文。需在 `mujin.document.pdf-export.font-path` 配置 TTF 字体路径（如 `/usr/share/fonts/simhei.ttf` 或 `classpath:fonts/simhei.ttf`）。字体未找到时自动降级，中文会显示 `?`。
+PDFBox 内置 Helvetica 不支持中文。需在 `mujin.web.config.document.pdf-export.font-path` 配置 TTF 字体路径（如 `/usr/share/fonts/simhei.ttf` 或 `classpath:fonts/simhei.ttf`）。字体未找到时自动降级，中文会显示 `?`。
 
 **Q11：为什么用 Apache PDFBox 而非 iText 7？**  
 iText 7 自 2021 年起改用 AGPL v3 许可证，强传染协议——任何"通过网络向用户提供"的应用（即便内网）必须开源。`mujin-framework` 作为被多个业务项目以二进制形式引用的基础框架，禁止引入此类依赖。PDFBox 3.x 是 Apache License 2.0，可商用、无传染性。详见 [`docs/architecture.md` §许可证合规](docs/architecture.md)。

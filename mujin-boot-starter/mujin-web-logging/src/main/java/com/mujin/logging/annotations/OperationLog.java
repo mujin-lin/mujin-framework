@@ -10,7 +10,7 @@ import java.lang.annotation.*;
  * 标注在方法上后，将自动采集入参、出参、耗时、异常与 Web 上下文，
  * 通过 {@code mujin.logging.storage-type} 配置写入数据库 / 文件 / Kafka。
  *
- * @author chenglin.wu
+ * @author mujin
  * @date 2026/08/08
  */
 @Target({ElementType.METHOD})

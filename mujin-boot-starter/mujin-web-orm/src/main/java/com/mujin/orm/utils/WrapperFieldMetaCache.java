@@ -5,6 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.mujin.commons.lang.constants.BaseDataTypeConstants;
 import com.mujin.commons.mybatis.annotations.SearchColumn;
+import com.mujin.commons.mybatis.annotations.SearchColumnGroup;
 import com.mujin.commons.mybatis.annotations.UpdateColumn;
 import com.mujin.commons.web.constants.ReflectConstants;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 因此同一个类上同时标注 {@link SearchColumn} 与 {@link UpdateColumn} 时也只解析一次，两个工具类各取所需：
  * <ul>
  *     <li>查询视图 {@link ClassMeta#searchable()}：参与判定优先级为
- *     {@code @TableField(exist)} > {@code @SearchColumn(exist)} > 非 static/final，
+ *     {@code @TableField(exist)} > {@code @SearchColumnGroup(value 非空)} > {@code @SearchColumn(exist)} > 非 static/final，
  *     且仅基本数据类型与 String 参与；</li>
  *     <li>更新视图 {@link ClassMeta#updatable()}：仅抽取标注 {@link UpdateColumn} 的字段。</li>
  * </ul>
@@ -74,11 +75,14 @@ final class WrapperFieldMetaCache {
      * 查询字段元数据
      *
      * @param getter   字段 getter 的 MethodHandle（访问检查已在 unreflect 时完成）
-     * @param column   数据库列名（@TableField.value > @SearchColumn.value > 驼峰转下划线）
-     * @param isString 字段是否为字符串类型（用于空值判定）
+     * @param columns  数据库列名列表：组查询为多列（@SearchColumnGroup.value），
+     *                 单列场景为 size=1 列表（@TableField.value > @SearchColumn.value > 驼峰转下划线）
+     * @param logic    多列逻辑关系，组查询取 @SearchColumnGroup.logic，单列场景为 null
      * @param like     是否模糊查询（true 生成 like，false 生成 eq）
+     * @param isString 字段是否为字符串类型（用于空值判定）
      */
-    record SearchMeta(MethodHandle getter, String column, boolean isString, boolean like) {
+    record SearchMeta(MethodHandle getter, List<String> columns, SearchColumnGroup.Logic logic, boolean like,
+                      boolean isString) {
     }
 
     /**
@@ -173,8 +177,14 @@ final class WrapperFieldMetaCache {
                 }
                 boolean isString = field.getType() == String.class;
                 if (search) {
-                    searchable.add(new SearchMeta(getter, resolveSearchColumn(field), isString,
-                            isFuzzy(field.getAnnotation(SearchColumn.class), isString)));
+                    SearchColumnGroup group = field.getAnnotation(SearchColumnGroup.class);
+                    if (group != null && group.value().length > 0) {
+                        searchable.add(new SearchMeta(getter, List.of(group.value()), group.logic(),
+                                group.like(), isString));
+                    } else {
+                        searchable.add(new SearchMeta(getter, List.of(resolveSearchColumn(field)), null,
+                                isFuzzy(field.getAnnotation(SearchColumn.class), isString), isString));
+                    }
                 }
                 if (updateColumn != null) {
                     updatable.add(new UpdateMeta(getter, resolveUpdateColumn(field, updateColumn),
@@ -187,17 +197,22 @@ final class WrapperFieldMetaCache {
 
     /**
      * 字段是否参与查询建条件（忽略 static/final 及注解标记不存在的字段）。
-     * 优先级：{@code @TableField(exist)} > {@code @SearchColumn(exist)} > 非 static/final
+     * 优先级：{@code @TableField(exist)} > {@code @SearchColumnGroup(value 非空)} > {@code @SearchColumn(exist)} > 非 static/final；
+     * 组注解 value 非空时直接视为可搜索，不再受 {@code @SearchColumn(exist=false)} 影响
      *
      * @param field 反射字段
      * @return true 参与构造查询条件，false 跳过
      */
     private static boolean isSearchable(Field field) {
         TableField tableField = field.getAnnotation(TableField.class);
-        SearchColumn searchColumn = field.getAnnotation(SearchColumn.class);
         if (tableField != null) {
             return tableField.exist();
         }
+        SearchColumnGroup group = field.getAnnotation(SearchColumnGroup.class);
+        if (group != null && group.value().length > 0) {
+            return true;
+        }
+        SearchColumn searchColumn = field.getAnnotation(SearchColumn.class);
         if (searchColumn != null) {
             return searchColumn.exist();
         }

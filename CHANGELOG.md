@@ -6,6 +6,7 @@
 ## [未发布] - Unreleased
 
 ### Added（新增）
+- **`mujin-web-orm`**：新增 `@SearchColumnGroup` 多列关联查询入口注解（注解定义于 `commons-mybatis-annotations`），支持一个搜索值同时匹配多个真实数据库列；`logic=OR`（默认）生成嵌套条件（如 `(a like ? or b like ?)`），`logic=AND` 平铺拼接，`like=false` 组内切换为等值查询；与 `@SearchColumn` 同字段时本注解优先，实体与搜索模板 DTO 两分支均支持。
 - **`mujin-web-document`**：基于 springdoc-openapi 2.7.0 的接口文档模块，支持 OpenAPI 3.0 规范自动生成、Swagger UI、JSON / YAML 规范导出、PDF 文档导出（基于 Apache PDFBox 3.x）。
 - **`mujin-web-logging-db`**：操作日志的 MySQL / MyBatis-Plus 存储后端（自动建表）。
 - **`mujin-web-logging-kafka`**：操作日志的 Kafka 存储后端。

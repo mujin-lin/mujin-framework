@@ -450,6 +450,7 @@ public class Application { }
 | 搜索 DTO | `com.mujin.orm.dto.SearchPageDto` / `EntityPageDto` | 与 PageDto 配套 |
 | 注解 | `@EnableAutoFill(basePackages)` | 启用自动填充扫描 |
 | 注解 | `@SearchColumn(value, exist)` | 字段级，标记参与 queryWrapper 构造 |
+| 注解 | `@SearchColumnGroup(value, logic, like)` | 字段级，多列关联查询（OR 嵌套 / AND 平铺，与 `@SearchColumn` 同字段时优先） |
 
 #### 示例
 

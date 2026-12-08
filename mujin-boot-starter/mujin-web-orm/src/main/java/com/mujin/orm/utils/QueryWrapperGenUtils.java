@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.ColumnCache;
 import com.baomidou.mybatisplus.core.toolkit.support.LambdaMeta;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import com.mujin.commons.mybatis.annotations.SearchColumn;
+import com.mujin.commons.mybatis.annotations.SearchColumnGroup;
 import com.mujin.commons.web.constants.ReflectConstants;
 import com.mujin.orm.dto.PageExtra;
 import org.apache.ibatis.reflection.MetaObject;
@@ -19,6 +20,7 @@ import org.apache.ibatis.reflection.SystemMetaObject;
 import org.apache.ibatis.reflection.property.PropertyNamer;
 
 import java.lang.reflect.Field;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -176,6 +178,12 @@ public final class QueryWrapperGenUtils {
             if (WrapperFieldMetaCache.isEmptyValue(value, isString)) {
                 continue;
             }
+            // 多列关联查询组优先：列名直接使用组注解声明的真实列名，不做属性->列映射
+            SearchColumnGroup group = tfi.getField() == null ? null : tfi.getField().getAnnotation(SearchColumnGroup.class);
+            if (group != null && group.value().length > 0) {
+                appendGroupCondition(wrapper, Arrays.asList(group.value()), group.logic(), group.like(), value);
+                continue;
+            }
             // 列名直接取 MP 计算好的真实列名（含 @TableField.value / 全局驼峰下划线配置）
             // 查询类型按字段类型匹配 @SearchColumn 传递的开关：字符串看 stringLike，基本数据类型看 basicLike
             if (WrapperFieldMetaCache.isFuzzy(fieldSearchColumn(tfi), isString)) {
@@ -188,7 +196,9 @@ public final class QueryWrapperGenUtils {
 
     /**
      * 回退分支：非实体（搜索模板 DTO）——MP 未注册 TableInfo，
-     * 字段元数据取自共享缓存 {@link WrapperFieldMetaCache} 的查询视图
+     * 字段元数据取自共享缓存 {@link WrapperFieldMetaCache} 的查询视图。
+     * 多列 OR 组用 {@code wrapper.and(w -> ...)} 包裹为嵌套条件（如 (a like ? or b like ?)），
+     * 单列与多列 AND 组均平铺追加（如 a = ? and b = ?）
      *
      * @param wrapper 条件构造器
      * @param clazz   搜索模板对象的 Class
@@ -201,11 +211,51 @@ public final class QueryWrapperGenUtils {
             if (WrapperFieldMetaCache.isEmptyValue(value, meta.isString())) {
                 continue;
             }
-            if (meta.like()) {
-                wrapper.like(meta.column(), value);
-            } else {
-                wrapper.eq(meta.column(), value);
+            appendGroupCondition(wrapper, meta.columns(), meta.logic(), meta.like(), value);
+        }
+    }
+
+    /**
+     * 按组声明的多列追加查询条件：多列 OR 组用 {@code wrapper.and(w -> ...)} 包裹为嵌套条件
+     * （如 (a like ? or b like ?)），单列与多列 AND 组均平铺追加（如 a = ? and b = ?）。
+     * 实体分支与反射分支共用同一套组生成逻辑
+     *
+     * @param wrapper 条件构造器
+     * @param columns 真实数据库列名集合（非空）
+     * @param logic   多列之间的逻辑关系
+     * @param like    true 生成 like 模糊条件，false 生成 eq 等于条件
+     * @param value   条件值（已判定非空）
+     */
+    private static void appendGroupCondition(QueryWrapper<?> wrapper, List<String> columns,
+                                             SearchColumnGroup.Logic logic, boolean like, Object value) {
+        if (columns.size() > 1 && logic == SearchColumnGroup.Logic.OR) {
+            wrapper.and(w -> {
+                applyColumnCondition(w, columns.get(0), like, value);
+                for (int i = 1; i < columns.size(); i++) {
+                    w.or();
+                    applyColumnCondition(w, columns.get(i), like, value);
+                }
+            });
+        } else {
+            for (String column : columns) {
+                applyColumnCondition(wrapper, column, like, value);
             }
+        }
+    }
+
+    /**
+     * 按 like 开关为指定列追加 like / eq 条件
+     *
+     * @param wrapper 条件构造器
+     * @param column  数据库列名
+     * @param like    true 生成 like 模糊条件，false 生成 eq 等于条件
+     * @param value   条件值（已判定非空）
+     */
+    private static void applyColumnCondition(QueryWrapper<?> wrapper, String column, boolean like, Object value) {
+        if (like) {
+            wrapper.like(column, value);
+        } else {
+            wrapper.eq(column, value);
         }
     }
 

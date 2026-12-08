@@ -207,6 +207,48 @@ public class UserService extends ServiceImpl<UserMapper, User> {
 }
 ```
 
+### 6.3 `@SearchColumnGroup` —— 多列关联查询
+
+当同一个搜索值需要同时匹配多个数据库列（如一个关键字同时匹配姓名、账号）时，使用 `@SearchColumnGroup`：
+
+```java
+@Data
+public class UserSearchDto extends SearchBase {
+
+    // 一个关键字同时模糊匹配 user_name 与 account 两列：
+    // (user_name like ? or account like ?)
+    @SearchColumnGroup({"user_name", "account"})
+    private String keyword;
+}
+```
+
+属性说明：
+
+| 属性 | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `value` | `String[]` | 必填 | 真实数据库列名数组，框架不做驼峰转换；为空数组时视为未标注本注解 |
+| `logic` | `Logic` | `OR` | `OR` 多列条件嵌套（如 `(a like ? or b like ?)`）；`AND` 多列条件平铺（如 `a like ? and b like ?`） |
+| `like` | `boolean` | `true` | `true` 组内统一 `like` 模糊查询；`false` 组内统一 `eq` 等于查询 |
+
+行为规则：
+
+- **入口注解**：只有标注了本注解的字段才会生成多列关联查询条件。
+- **优先级**：同一字段同时标注 `@SearchColumn` 与本注解时，本注解优先（`value` 非空）；`value` 为空数组时回退 `@SearchColumn` 单列逻辑。
+- **空值**：字段值为空（null / 空串）时不生成任何条件。
+- **分支支持**：MP 已注册实体（TableInfo 分支）与未注册的搜索模板 DTO（反射分支）均支持，两分支共用同一套组生成逻辑。
+
+AND 平铺 / 等值查询示例：
+
+```java
+// 平铺拼接：user_name like ? and account like ?
+@SearchColumnGroup(value = {"user_name", "account"}, logic = SearchColumnGroup.Logic.AND)
+private String keyword;
+
+// 组内统一等值（默认 OR 嵌套）：(user_name = ? or account = ?)
+@SearchColumnGroup(value = {"user_name", "account"}, like = false)
+private String exactKeyword;
+```
+
 ---
 
 ## 7. 分页 DTO
@@ -278,6 +320,7 @@ mujin:
 | --- | --- | --- |
 | 注解 | `com.mujin.orm.annotations.EnableAutoFill` | 启用自动填充扫描 |
 | 注解 | `com.mujin.commons.mybatis.annotations.SearchColumn` | 字段映射到列名 |
+| 注解 | `com.mujin.commons.mybatis.annotations.SearchColumnGroup` | 多列关联查询（OR 嵌套 / AND 平铺） |
 | 实体 | `com.mujin.orm.entity.BaseEntity` | 实体基类 |
 | 实体 | `com.mujin.orm.entity.DefaultEntity` | 默认实体（含审计） |
 | DTO | `com.mujin.orm.dto.SearchBase` | 搜索基类 |

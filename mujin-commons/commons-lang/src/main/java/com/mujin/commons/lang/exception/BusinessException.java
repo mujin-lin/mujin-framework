@@ -22,22 +22,31 @@ public class BusinessException extends CommonsException {
     @Getter
     private final Object[] args;
 
+    @Getter
+    private final boolean strFormat;
+
     /**
      * 核心私有构造方法，统一处理逻辑
      */
-    private BusinessException(ErrorCodeDefinition errCode, String errMsg, Throwable cause, Object... args) {
+    private BusinessException(ErrorCodeDefinition errCode, String errMsg, Throwable cause,boolean strFormat, Object... args) {
         super(errCode, errMsg, cause);
         // 防御性拷贝，防止外部修改数组内容
         this.args = (args != null) ? Arrays.copyOf(args, args.length) : null;
+        this.strFormat = strFormat;
     }
 
     // ==================== 静态工厂方法 ====================
-
     /**
      * 基础业务异常（带动态参数）
      */
-    public static BusinessException of(String errMsg, Object... args) {
-        return new BusinessException(BaseErrorCode.BUSINESS_ERROR, errMsg, null, args);
+    public static BusinessException of(String errMsg,Object... args) {
+        return new BusinessException(BaseErrorCode.BUSINESS_ERROR, errMsg, null,false, args);
+    }
+    /**
+     * 基础业务异常（带动态参数）
+     */
+    public static BusinessException of(String errMsg,boolean strFormat, Object... args) {
+        return new BusinessException(BaseErrorCode.BUSINESS_ERROR, errMsg, null,strFormat, args);
     }
 
     /**
@@ -46,36 +55,36 @@ public class BusinessException extends CommonsException {
     public static BusinessException of(Throwable cause) {
         // 修复空指针隐患
         String errMsg = (cause != null) ? cause.getMessage() : "未知系统异常";
-        return new BusinessException(BaseErrorCode.BUSINESS_ERROR, errMsg, cause);
+        return new BusinessException(BaseErrorCode.BUSINESS_ERROR, errMsg, cause,false);
     }
 
     /**
      * 自定义错误码
      */
     public static BusinessException of(ErrorCodeDefinition errCode, String errMsg) {
-        return new BusinessException(errCode, errMsg, null);
+        return new BusinessException(errCode, errMsg, null,false);
     }
 
     /**
      * 自定义错误码及包装异常
      */
     public static BusinessException of(ErrorCodeDefinition errCode, String errMsg, Throwable cause) {
-        return new BusinessException(errCode, errMsg, cause);
+        return new BusinessException(errCode, errMsg, cause,false);
     }
 
     /**
      * 自定义错误码及动态参数
      * 示例：BusinessException.of(OrderErrorCode.STOCK_NOT_ENOUGH, "商品SKU: 1001", "1001");
      */
-    public static BusinessException of(ErrorCodeDefinition errCode, String errMsg, Object... args) {
-        return new BusinessException(errCode, errMsg, null, args);
+    public static BusinessException of(ErrorCodeDefinition errCode, String errMsg,boolean strFormat, Object... args) {
+        return new BusinessException(errCode, errMsg, null,strFormat, args);
     }
 
     /**
      * 自定义错误码、动态参数及包装异常
      */
-    public static BusinessException of(ErrorCodeDefinition errCode, String errMsg, Throwable cause, Object... args) {
-        return new BusinessException(errCode, errMsg, cause, args);
+    public static BusinessException of(ErrorCodeDefinition errCode, String errMsg, Throwable cause,boolean strFormat, Object... args) {
+        return new BusinessException(errCode, errMsg, cause,strFormat, args);
     }
 
 }

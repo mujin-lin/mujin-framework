@@ -3,7 +3,6 @@ package com.mujin.boot.web;
 
 import com.mujin.boot.web.constants.ConfigurationKeyConstants;
 import com.mujin.commons.web.configuration.CommonsProperties;
-import com.mujin.commons.web.configuration.CorsConfigProperties;
 import com.mujin.commons.web.configuration.RequestInfoPrintProperties;
 import com.mujin.commons.web.filter.RequestInfoPrintFilter;
 import com.mujin.commons.web.holder.LoginUserContextHolder;
@@ -38,19 +37,6 @@ public class MujinWebAutoConfiguration {
     @ConfigurationProperties(ConfigurationKeyConstants.MUJIN_COMMONS_MANAGER_CONFIG_KEY)
     public CommonsProperties createCommonsProperties() {
         return new CommonsProperties();
-    }
-
-    /**
-     * 跨域配置的类
-     *
-     * @return CommonsProperties
-     * @date 2025/11/23
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    @ConfigurationProperties(ConfigurationKeyConstants.MUJIN_COMMONS_CORS_CONFIG_KEY)
-    public CorsConfigProperties createCorsConfigProperties() {
-        return new CorsConfigProperties();
     }
 
     /**

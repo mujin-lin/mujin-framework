@@ -2,6 +2,9 @@ package com.mujin.orm.utils;
 
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.core.conditions.AbstractWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.Update;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
@@ -17,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 实体反射工具类：根据更新参数对象自动构建 MyBatis-Plus {@link UpdateWrapper} 更新条件
@@ -35,6 +40,9 @@ import java.util.TreeSet;
  * 会读取实体上 {@code @TableField(fill = UPDATE / INSERT_UPDATE)} 声明的列，
  * 并逐次调用用户注册的 {@link UpdateFillColumnHandler} 实时取值写入 wrapper（每次调用取新鲜值）；
  * source 中已显式赋值的列不会被填充覆盖（与 strictUpdateFill 只填空值的语义一致）。
+ * 对调用方手工构建的 wrapper，可用 {@link #appendUpdateAutoFill(UpdateWrapper, Class)} /
+ * {@link #appendUpdateAutoFill(LambdaUpdateWrapper, Class)} 追加填充：解析 {@code getSqlSet()}
+ * 识别已显式 set 的列并跳过不覆盖，同样要求存在 where 条件，否则抛出异常。
  * <p>
  * 安全拦截：构建完成后若没有任何 where 条件，直接抛出 {@link FrameworkException}，
  * 防止更新语句退化为全表更新。
@@ -95,6 +103,109 @@ public final class UpdateWrapperGenUtils {
     }
 
     /**
+     * set 片段首列名的匹配模式：兼容反引号 / 双引号 / 中括号包裹与表别名前缀（如 `t`.`name`、name =）
+     */
+    private static final Pattern SET_COLUMN_PATTERN =
+            Pattern.compile("^\\s*[`\"\\[]?([\\w.`\"\\]]+?)\\s*[`\"\\]]?\\s*=");
+
+    /**
+     * 向调用方手工构建的 UpdateWrapper 追加 update 自动填充列，不覆盖其已有数据。
+     * <p>
+     * 解析 {@code wrapper.getSqlSet()} 识别已显式 set 的列（含 {@code setSql} 片段的前导 列名=），
+     * 这些列跳过不填充；其余实体填充列逐次调用 {@link UpdateFillColumnHandler} 实时取值，
+     * 经 {@code setSql("列名={0}", value)} 参数化写入（生成的 SQL 片段与 {@code set()} 完全等价）。
+     * 填充前先校验 where 条件：无任何 where 条件时直接抛出异常且 wrapper 保持原样，防全表更新。
+     *
+     * @param wrapper     调用方已构建的 UpdateWrapper（必须已含 where 条件）
+     * @param entityClass 实体 Class，用于解析需要 update 自动填充的列
+     * @param <T>         实体类型
+     * @return 原 wrapper（支持链式调用）
+     * @throws FrameworkException wrapper / entityClass 为 null、wrapper 没有任何 where 条件、
+     *                            或实体未在 MyBatis-Plus 注册时抛出
+     */
+    public static <T> UpdateWrapper<T> appendUpdateAutoFill(UpdateWrapper<T> wrapper, Class<T> entityClass) {
+        checkWrapper(wrapper, entityClass);
+        assertWhereCondition(wrapper);
+        appendUpdateAutoFill(wrapper, entityClass, extractManualSetColumns(wrapper.getSqlSet()));
+        return wrapper;
+    }
+
+    /**
+     * 向调用方手工构建的 LambdaUpdateWrapper 追加 update 自动填充列，不覆盖其已有数据。
+     * <p>
+     * 行为与 {@link #appendUpdateAutoFill(UpdateWrapper, Class)} 一致；
+     * 因 {@code LambdaUpdateWrapper} 不支持按字符串列名 set，填充统一走
+     * {@code setSql("列名={0}", value)} 参数化写入。
+     *
+     * @param wrapper     调用方已构建的 LambdaUpdateWrapper（必须已含 where 条件）
+     * @param entityClass 实体 Class，用于解析需要 update 自动填充的列
+     * @param <T>         实体类型
+     * @return 原 wrapper（支持链式调用）
+     * @throws FrameworkException wrapper / entityClass 为 null、wrapper 没有任何 where 条件、
+     *                            或实体未在 MyBatis-Plus 注册时抛出
+     */
+    public static <T> LambdaUpdateWrapper<T> appendUpdateAutoFill(LambdaUpdateWrapper<T> wrapper, Class<T> entityClass) {
+        checkWrapper(wrapper, entityClass);
+        assertWhereCondition(wrapper);
+        appendUpdateAutoFill(wrapper, entityClass, extractManualSetColumns(wrapper.getSqlSet()));
+        return wrapper;
+    }
+
+    /**
+     * wrapper / entityClass 非空校验
+     *
+     * @param wrapper     调用方传入的条件构造器
+     * @param entityClass 实体 Class
+     */
+    private static void checkWrapper(Update<?, ?> wrapper, Class<?> entityClass) {
+        if (wrapper == null) {
+            throw new FrameworkException("Failed to append update auto fill: wrapper must not be null");
+        }
+        if (entityClass == null) {
+            throw new FrameworkException("Failed to append update auto fill: entityClass must not be null "
+                    + "when update auto fill is required");
+        }
+    }
+
+    /**
+     * 从 {@code getSqlSet()} 提取已显式 set 的列名（大小写不敏感）。
+     * <p>
+     * 按逗号切分后取每个片段的前导 列名=；{@code set()} / {@code setIncrBy()} 生成的片段格式固定可可靠识别，
+     * {@code setSql()} 原生 SQL 仅尽力识别前导赋值列，识别不到的片段不阻塞其余列的填充
+     *
+     * @param sqlSet wrapper 的 set 片段（逗号拼接），可能为 null
+     * @return 已显式 set 的列名集合（去反引号 / 引号 / 中括号与表别名前缀）
+     */
+    private static Set<String> extractManualSetColumns(String sqlSet) {
+        Set<String> columns = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        if (sqlSet == null || sqlSet.isEmpty()) {
+            return columns;
+        }
+        for (String entry : sqlSet.split(",")) {
+            Matcher matcher = SET_COLUMN_PATTERN.matcher(entry);
+            if (matcher.find()) {
+                String name = matcher.group(1).replaceAll("[`\"\\[\\]]", "");
+                int dot = name.lastIndexOf('.');
+                columns.add(dot >= 0 ? name.substring(dot + 1) : name);
+            }
+        }
+        return columns;
+    }
+
+    /**
+     * wrapper where 条件校验：表达式中没有任何 where 片段时拦截，避免全表更新
+     *
+     * @param wrapper 条件构造器
+     */
+    private static void assertWhereCondition(AbstractWrapper<?, ?, ?> wrapper) {
+        if (wrapper.getExpression().getNormal().isEmpty()) {
+            throw new FrameworkException("Failed to append update auto fill: no where condition found "
+                    + "in the given wrapper; refusing to fill because the update statement "
+                    + "would become a full-table update");
+        }
+    }
+
+    /**
      * 按 source 字段值生成 set 更新内容与 eq where 条件
      *
      * @param wrapper          条件构造器
@@ -125,14 +236,18 @@ public final class UpdateWrapperGenUtils {
     /**
      * 追加 update 自动填充列：按实体的填充属性反查 {@link UpdateFillHandlerHolder} 的
      * 属性名索引（O(1)），只调用匹配的 {@link UpdateFillColumnHandler} 实时取值写入 wrapper；
-     * 实体填充属性通常远少于处理器总数，避免每次全量遍历所有处理器
+     * 实体填充属性通常远少于处理器总数，避免每次全量遍历所有处理器。
+     * <p>
+     * 写入统一走 {@code setSql("列名={0}", value)}（{@link Update} 接口方法，UpdateWrapper 与
+     * LambdaUpdateWrapper 均支持且值参数化，生成的片段与 {@code set()} 完全等价）；
+     * 列名来自 TableInfo 元数据（可信），无注入面
      *
      * @param wrapper          条件构造器
      * @param entityClass      实体 Class
-     * @param manualSetColumns source 中已显式 set 的列名（大小写不敏感）
+     * @param manualSetColumns 已显式 set 的列名（大小写不敏感），这些列跳过不覆盖
      */
-    private static <T> void appendUpdateAutoFill(UpdateWrapper<T> wrapper, Class<T> entityClass,
-                                                 Set<String> manualSetColumns) {
+    private static void appendUpdateAutoFill(Update<?, ?> wrapper, Class<?> entityClass,
+                                             Set<String> manualSetColumns) {
         if (UpdateFillHandlerHolder.isEmpty()) {
             return;
         }
@@ -155,7 +270,7 @@ public final class UpdateWrapperGenUtils {
         }
         for (Map.Entry<String, String> fillEntry : fillPropertyToColumn.entrySet()) {
             String column = fillEntry.getValue();
-            // 用户已在 source 中显式赋值（手动优先，不覆盖）
+            // 已显式赋值（手动优先，不覆盖）
             if (manualSetColumns.contains(column)) {
                 continue;
             }
@@ -167,7 +282,7 @@ public final class UpdateWrapperGenUtils {
                 if (fillDto.getFillVal() == null && !fillDto.isNullVal()) {
                     continue;
                 }
-                wrapper.set(column, fillDto.getFillVal());
+                wrapper.setSql(column + "={0}", fillDto.getFillVal());
             }
         }
     }
